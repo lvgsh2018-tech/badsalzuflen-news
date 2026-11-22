@@ -211,7 +211,7 @@
         <table class="adv-zeiten">
           <thead><tr><th scope="col">Gewinnspiel</th><th scope="col">Mitmachen bis</th><th scope="col">Auslosung</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Weihnachtstraum, 23.11.2026</th><td>Do, 26.11.2026, 23:59 Uhr</td><td>Fr, 27.11.2026</td></tr>
+            <tr><th scope="row">Weihnachtstraum, 23.11.2026</th><td>Fr, 27.11.2026, 23:59 Uhr</td><td>Sa, 28.11.2026</td></tr>
             <tr><th scope="row">1. Advent, 29.11.2026</th><td>Sa, 05.12.2026, 23:59 Uhr</td><td>So, 06.12.2026</td></tr>
             <tr><th scope="row">2. Advent, 06.12.2026</th><td>Sa, 12.12.2026, 23:59 Uhr</td><td>So, 13.12.2026</td></tr>
             <tr><th scope="row">3. Advent, 13.12.2026</th><td>Sa, 19.12.2026, 23:59 Uhr</td><td>So, 20.12.2026</td></tr>
@@ -303,22 +303,22 @@
   const plus = (d, n) => { const x = new Date(d + 'T12:00'); x.setDate(x.getDate() + n); return iso(x); };
 
   // Zusatz-Gewinnspiel zur Eroeffnung des Weihnachtstraums. "beitrag" wie bei den Sonntagen.
-  const BOGEN = { start: '2026-11-23', schluss: '2026-11-26', auslosung: '2026-11-27', beitrag: '' };
+  const BOGEN = { start: '2026-11-22', schluss: '2026-11-27', auslosung: '2026-11-28', beitrag: '' };
 
   function bogenKarte(heute) {
     const vorher = heute < BOGEN.start;
     const laeuft = !vorher && heute <= BOGEN.schluss;
-    const status = vorher ? 'Ab 23. November' : laeuft ? 'Läuft gerade' : heute === BOGEN.auslosung ? 'Heute Auslosung' : 'Ausgelost';
+    const status = vorher ? `Ab ${tagFmt(BOGEN.start)}` : laeuft ? 'Läuft gerade' : heute === BOGEN.auslosung ? 'Heute Auslosung' : 'Ausgelost';
     return `<li class="adv-karte" data-zustand="${vorher ? 'bald' : laeuft ? 'laeuft' : 'vorbei'}">
       <div class="adv-wann-bogen">
-        <h2 class="adv-sonntag">Weihnachtstraum</h2><span class="adv-datum">Eröffnung, ${tagFmt(BOGEN.start)}</span>
+        <h2 class="adv-sonntag">Weihnachtstraum</h2><span class="adv-datum">Eröffnung, 23. November</span>
         <img class="adv-foto" src="assets/img/advent-lichterbogen.webp" width="800" height="607" alt="Beleuchteter Lichterbogen aus Holz mit Pyramide, Buden und Tannen, auf dem Sockel steht Bad Salzufler Weihnachtstraum">
       </div>
       <div class="adv-inhalt"><span class="adv-status">${status}</span>
         <p class="adv-preis">Beleuchteter Lichterbogen mit dem Schriftzug „Bad Salzufler Weihnachtstraum“</p>
         <p class="adv-laden">Lasergarage Marcel Bittner</p>
         <p class="adv-text">Von Marcel Bittner aus Bad Salzuflen selbst gestaltet, gelasert und graviert.</p>
-        ${vorher || laeuft ? `<p class="adv-frist">${vorher ? `Los geht es am ${tagFmt(BOGEN.start)}. ` : ''}Mitmachen bis Donnerstag, ${tagFmt(BOGEN.schluss)}, 23:59 Uhr. Die Auslosung zeigen wir am Freitag, ${tagFmt(BOGEN.auslosung)}, in unserer Story.</p>` : ''}
+        ${vorher || laeuft ? `<p class="adv-frist">${vorher ? `Los geht es am ${tagFmt(BOGEN.start)}. ` : ''}Mitmachen bis Freitag, ${tagFmt(BOGEN.schluss)}, 23:59 Uhr. Die Gewinnerin oder den Gewinner geben wir am Samstag, ${tagFmt(BOGEN.auslosung)}, in unserer Story bekannt.</p>` : ''}
         <div class="adv-links">
           ${laeuft ? `<a class="haupt" href="${BOGEN.beitrag || KONTO}" target="_blank" rel="noopener">Zum Gewinnspiel auf Instagram</a>` : ''}
           <a href="https://www.instagram.com/lasergaragemarcelbittner/" target="_blank" rel="noopener">Lasergarage auf Instagram</a>

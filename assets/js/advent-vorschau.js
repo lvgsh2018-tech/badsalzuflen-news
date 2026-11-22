@@ -8,8 +8,8 @@
 
   /* Der erste Eintrag, dessen "bis" noch nicht vorbei ist, wird gezeigt */
   var PLAN = [
-    { bis: '2026-11-26', bild: BOGEN, oben: true, titel: 'Lichterbogen gewinnen',
-      wann: heute < '2026-11-23' ? 'Ab 23. November' : 'Bis 26. November', anzeige: true },
+    { bis: '2026-11-27', bild: BOGEN, oben: true, titel: 'Lichterbogen gewinnen',
+      wann: heute < '2026-11-22' ? 'Ab 22. November' : 'Bis 27. November', anzeige: true },
     { bis: '2026-11-28', bild: KRANZ, titel: '1. Advent: Den Preis verraten wir am Sonntag', wann: 'Ab 29. November' },
     { bis: '2026-12-05', bild: KRANZ, titel: 'Produktkorb von Bio am Markt gewinnen', wann: 'Bis 5. Dezember', anzeige: true },
     { bis: '2026-12-12', bild: B + 'biokiste.webp', titel: 'Zwei Biokisten gewinnen', wann: 'Bis 12. Dezember', anzeige: true },
