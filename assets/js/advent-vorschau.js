@@ -11,7 +11,7 @@
     { bis: '2026-11-27', bild: BOGEN, oben: true, titel: 'Lichterbogen gewinnen',
       wann: heute < '2026-11-22' ? 'Ab 22. November' : 'Bis 27. November', anzeige: true },
     { bis: '2026-11-28', bild: KRANZ, titel: '1. Advent: Den Preis verraten wir am Sonntag', wann: 'Ab 29. November' },
-    { bis: '2026-12-05', bild: KRANZ, titel: 'Produktkorb von Bio am Markt gewinnen', wann: 'Bis 5. Dezember', anzeige: true },
+    { bis: '2026-12-05', bild: B + 'bio-am-markt.webp', titel: 'Produktkorb von Bio am Markt gewinnen', wann: 'Bis 5. Dezember', anzeige: true },
     { bis: '2026-12-12', bild: B + 'biokiste.webp', titel: 'Zwei Biokisten gewinnen', wann: 'Bis 12. Dezember', anzeige: true },
     { bis: '2026-12-19', bild: B + 'esquina.webp', titel: 'Kaffee und Snack für zwei gewinnen', wann: 'Bis 19. Dezember', anzeige: true },
     { bis: '2026-12-26', bild: B + 'komplizen.webp', titel: 'Keramikmalen für zwei gewinnen', wann: 'Bis 26. Dezember', anzeige: true },
