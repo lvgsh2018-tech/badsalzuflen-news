@@ -74,6 +74,10 @@
     ['#1E3A66', '#4A66B0'], ['#3A3F86', '#8A78C8'], ['#1E5A78', '#5FA3B8'],
     ['#5A3F86', '#B48AC8'], ['#2C4A7A', '#D9A441'], ['#284B63', '#7BA3A8']
   ];
+  if (document.documentElement.classList.contains('weihnachten')) PH = [
+    ['#183A2C', '#3E7A5C'], ['#14352A', '#5C8F72'], ['#1D4A38', '#6E9B7F'],
+    ['#5A2420', '#A8483C'], ['#23503F', '#E0A54A'], ['#23503F', '#C29A4E']
+  ];
   R.placeholder = function (cat) {
     var h = 0, s = String(cat || ''); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
     var p = PH[h % PH.length];

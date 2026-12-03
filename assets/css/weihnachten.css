@@ -1,0 +1,61 @@
+/* Weihnachtsfassung Bad Salzuflen News: Tannengrün und Gold wie advent.html */
+:root, :root[data-theme="dark"] {
+  --color-navy:#183A2C; --color-navy-dark:#23503F; --color-gold:#E0A54A; --color-gold-ink:#F2C66B;
+  --color-lilac:#F1DFB4; --color-lilac-soft:#173B2E; --color-cream:#0B231A; --color-white:#14352A;
+  --color-text:#F4F1E6; --color-text-soft:#C9D3C8; --shadow-card:0 12px 32px rgba(3,14,9,.38);
+  color-scheme:dark; accent-color:#E0A54A; scrollbar-color:#3E7A5C #0B231A;
+}
+::selection { background:#E0A54A; color:#1F1605; }
+h1,h2,h3 { color:#FBF8EE !important; }
+h1 em,h2 em { color:#F2C66B; }
+main a:not([class]), .team-mail, .back-link, .event a.more { color:#F2C66B; }
+body, body.verlauf { background:linear-gradient(180deg,#183A2C 0,#122E23 420px,#0B231A 900px) no-repeat,#0B231A; }
+.newsboard-wrap, .section-alt, :root[data-theme="dark"] .section-alt { background:none; }
+:root[data-theme="dark"] .newsboard-wrap { background:none; }
+html.mit-schnee body { position:relative; isolation:isolate; }
+html.mit-schnee body::before { content:""; position:fixed; inset:-460px 0 0; z-index:-1; pointer-events:none; opacity:.42;
+  background-image:radial-gradient(circle,rgba(255,255,255,.9) 1.2px,transparent 1.6px),radial-gradient(circle,rgba(255,255,255,.55) 2px,transparent 2.6px),radial-gradient(circle,rgba(255,255,255,.3) 3px,transparent 4px);
+  background-size:92px 115px,184px 153.33px,276px 230px; background-position:10px 20px,60px 80px,130px 40px; }
+@media (prefers-reduced-motion:no-preference) {
+  html.mit-schnee body::before { animation:schnee 46s linear infinite; }
+  @keyframes schnee { to { transform:translateY(460px); } }
+}
+/* Lichterkette unter der Kopfzeile, nur oben auf der Seite */
+html.mit-schnee main::before { content:""; display:block; height:46px; margin-top:4px; background:url(../img/lichterkette.svg) top center repeat-x; pointer-events:none; }
+html.mit-schnee body main > .newsboard-wrap:first-child { margin-top:0; padding-top:10px; }
+html.mit-schnee body main > .section:first-child { padding-top:clamp(28px,4vw,48px); }
+/* Knöpfe und Schilder */
+.btn-primary,.nav-cta,:root[data-theme="dark"] .nav-cta,.chip[aria-pressed="true"],.share-native { background:#E0A54A !important; color:#1F1605 !important; border-color:#E0A54A !important; }
+.btn-primary:hover,.nav-cta:hover { background:#F2C66B !important; }
+.btn-secondary,:root[data-theme="dark"] .btn-secondary { color:#F4F1E6; border-color:rgba(242,198,107,.6); }
+.btn-secondary:hover { background:rgba(242,198,107,.14); color:#fff; }
+.tag,.tag-dark,:root[data-theme="dark"] .tag-dark,.eyebrow,:root[data-theme="dark"] .eyebrow { background:#F1DFB4; color:#183A2C; }
+.card .icon,.callout .icon,.team-photo { background:#F1DFB4; }
+.card .icon svg,.callout .icon svg,.team-photo { color:#183A2C; }
+.card,.callout { border-top-color:transparent; }
+.card,.callout,.post-card,.event,.bl-item,.team-card,.auth-card,.wb-karte { border:1px solid rgba(224,165,74,.2); }
+.bl-item,:root[data-theme="dark"] .bl-item { border-left:1px solid rgba(224,165,74,.2); }
+.tile { background:#12291F; }
+.push-icon { background:#E0A54A; color:#1F1605; }
+.contact { background:#1D4636; border:1px solid rgba(224,165,74,.28); }
+.stats { background:#14352A; }
+.adv-kachel { border:1px solid rgba(224,165,74,.35); background:linear-gradient(180deg,#1F4A38,#102D22) !important; }
+.site-footer { border-top:0; background:#0B231A; }
+html.mit-schnee .site-footer { padding-top:0; background:none; }
+html.mit-schnee .site-footer::before { content:""; display:block; height:150px; margin-bottom:34px; background:url(../img/tannenwald.svg) bottom center / 1200px 150px repeat-x; }
+.footer-links a:hover { color:#F2C66B; }
+@media (max-width:840px) { .main-nav { background:#122E23; } html.mit-schnee .site-footer::before { height:100px; background-size:800px 100px; } }
+.site-footer { border-top:0 !important; }
+.ansicht { display:none; }
+:root[data-theme="dark"] .nav-glass a[aria-current="page"], :root[data-theme="dark"] .contact-link { color:#F8DFA6; }
+
+/* Winterwald: Schnee geht in die Fußzeile über */
+html.mit-schnee main, html.mit-schnee main > *:last-child { border-bottom:0; }
+html.mit-schnee .site-footer { padding:0 0 34px; border:0 !important; background:linear-gradient(#EDF3EE,#EDF3EE) 0 229px / 100% 100% no-repeat; }
+html.mit-schnee .site-footer::before { height:230px; margin:0 0 14px; background:url(../img/tannenwald.svg?v=2) bottom center / 1600px 230px repeat-x; }
+html.mit-schnee .site-footer .footer-links a, html.mit-schnee .site-footer .footer-note, html.mit-schnee .site-footer p { color:#183A2C !important; }
+html.mit-schnee .site-footer .footer-links a:hover { text-decoration:underline; text-underline-offset:4px; }
+@media (max-width:840px) {
+  html.mit-schnee .site-footer { background-position:0 149px; }
+  html.mit-schnee .site-footer::before { height:150px; background-size:1043px 150px; }
+}

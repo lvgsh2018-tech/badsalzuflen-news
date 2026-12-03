@@ -9,7 +9,11 @@
   // Wahl des früheren, inzwischen entfernten Knopfs verwerfen.
   try { localStorage.removeItem('bsn_theme'); } catch (e) {}
 
+  // Weihnachtsfassung (weihnachten.js): eine feste Ansicht, gespeicherte Wahl bleibt erhalten.
+  var fest = root.classList.contains('weihnachten');
+
   function gewaehlt() {
+    if (fest) return 'dark';
     try { var w = localStorage.getItem(SCHLUESSEL); return w === 'light' || w === 'dark' ? w : null; }
     catch (e) { return null; }
   }
@@ -20,6 +24,8 @@
   for (var i = 0; i < metas.length; i++) {
     leiste[(metas[i].getAttribute('media') || '').indexOf('dark') > -1 ? 'dark' : 'light'] = metas[i].getAttribute('content');
   }
+
+  if (fest) { leiste.light = leiste.dark = '#183A2C'; }
 
   function apply() {
     var wahl = gewaehlt();
@@ -49,7 +55,7 @@
   // Schalter im Menü, direkt vor dem Instagram-Knopf.
   function schalterEinbauen() {
     var nav = document.getElementById('mainNav');
-    if (!nav || nav.querySelector('.ansicht')) return;
+    if (fest || !nav || nav.querySelector('.ansicht')) return;
     var gruppe = document.createElement('div');
     gruppe.className = 'ansicht';
     gruppe.setAttribute('role', 'group');
