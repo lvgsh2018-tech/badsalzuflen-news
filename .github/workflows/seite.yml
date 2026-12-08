@@ -29,8 +29,27 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      # Bilder werden auf der eigenen Seite ausgeliefert statt von Supabase (seit 2026-12-08, Datenkontingent).
+      # Damit jedes Bild nur einmal geholt wird, bleibt .bildcache/ zwischen den Läufen erhalten.
+      - name: Bilder vom letzten Lauf holen
+        uses: actions/cache/restore@v6
+        with:
+          path: .bildcache
+          key: bilder-${{ github.run_id }}
+          restore-keys: bilder-
+
       - name: Seite bauen
-        run: python3 werkzeug/seiten_bauen.py
+        id: bau
+        run: |
+          python3 -m pip install --quiet --user --break-system-packages pillow || echo "Pillow fehlt, nur große Bilder"
+          python3 werkzeug/seiten_bauen.py
+
+      - name: Neue Bilder für den nächsten Lauf sichern
+        if: steps.bau.outputs.neue_bilder == 'ja'
+        uses: actions/cache/save@v6
+        with:
+          path: .bildcache
+          key: bilder-${{ github.run_id }}
 
       - name: Hat sich etwas geändert?
         id: stand
