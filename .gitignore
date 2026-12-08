@@ -3,3 +3,4 @@ design-system/
 supabase/
 _site/
 __pycache__/
+.bildcache/

@@ -36,7 +36,7 @@
     document.title = a.title + ' — Bad Salzuflen News';
     if (draft) robots.content = 'noindex';
     /* Die feste Seite nur neu zeichnen, wenn der Beitrag seit dem Bau geändert wurde */
-    if (!built || draft || box.getAttribute('data-stand') !== a.updated_at) box.innerHTML = html(a);
+    if (!built || draft || box.getAttribute('data-stand') !== a.updated_at) { box.innerHTML = html(a); R.bilderTauschen(box); }
     R.strecken(box);
     if (draft) return;
     box.insertAdjacentHTML('beforeend', R.shareHTML(a));

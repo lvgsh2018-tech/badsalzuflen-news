@@ -14,9 +14,11 @@
   };
   var LABEL = '<span class="ad-label">Anzeige</span>';
   function knopf(a, std) { return esc(a.knopf || std) + ' →'; }
-  function bild(a, cls) { return a.bild_url ? '<img class="' + cls + '" src="' + esc(a.bild_url) + '" alt="" loading="lazy" decoding="async">' : ''; }
+  /* Eigene Kopie des Bildes, wenn vorhanden (R.bild in render.js) */
+  function src(u, klein) { return window.BSNR && window.BSNR.bild ? window.BSNR.bild(u, klein) : u; }
+  function bild(a, cls) { return a.bild_url ? '<img class="' + cls + '" src="' + esc(src(a.bild_url)) + '" alt="" loading="lazy" decoding="async">' : ''; }
   function zeichen(a) { return '<span class="ad-initial" aria-hidden="true">' + esc(String(a.firma || '?').trim().charAt(0).toUpperCase()) + '</span>'; }
-  function logo(a) { return a.bild_url ? '<img class="ad-logo-img" src="' + esc(a.bild_url) + '" alt="" loading="lazy">' : zeichen(a); }
+  function logo(a) { return a.bild_url ? '<img class="ad-logo-img" src="' + esc(src(a.bild_url, true)) + '" alt="" loading="lazy">' : zeichen(a); }
   function attrs(a, cls, vorschau) {
     return 'class="' + cls + '" href="' + esc(vorschau ? '#' : a.link) + '"' +
       (vorschau ? ' tabindex="-1" onclick="return false"' : ' target="_blank" rel="sponsored noopener" data-anzeige="' + esc(a.id) + '"');

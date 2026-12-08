@@ -17,6 +17,24 @@
     if (base && src.indexOf(base + '/storage/v1/object/public/bilder/') === 0) return true;
     return /^data:image\/(jpeg|png|webp);base64,/i.test(src);
   }
+  /* Bilder kommen von der eigenen Seite (bilder/…), sobald das Bauwerkzeug sie kopiert hat (seit 2026-12-08,
+     spart Datenvolumen bei Supabase). Ganz neue Bilder ohne Kopie kommen noch für ein paar Minuten von Supabase.
+     klein: verkleinerte Fassung für Kacheln. Gleiche Regel wie eigen() in werkzeug/seiten_bauen.py. */
+  R.bild = function (url, klein) {
+    url = String(url || '');
+    var own = ((window.BSN_CONFIG || {}).SUPABASE_URL || '').replace(/\/$/, '') + '/storage/v1/object/public/bilder/';
+    if (own.length < 40 || url.indexOf(own) !== 0) return url;
+    var name = url.slice(own.length).replace(/[#?].*$/, ''), v = (window.BSN_BILDER || {})[name];
+    if (!v) return url;
+    return '/bilder/' + (klein && v === 2 ? 'klein/' : '') + name;
+  };
+  /* Alle Bilder in einem fertig gezeichneten Bereich auf die eigenen Kopien umstellen */
+  R.bilderTauschen = function (root) {
+    Array.prototype.forEach.call(root.querySelectorAll('img'), function (img) {
+      var s = img.getAttribute('src'), n = R.bild(s);
+      if (n !== s) img.setAttribute('src', n);
+    });
+  };
   R.sanitize = function (html) {
     var doc = new DOMParser().parseFromString('<body>' + (html || '') + '</body>', 'text/html');
     function walk(node) {
@@ -99,7 +117,7 @@
   };
   function media(a) {
     return a.image_url
-      ? '<img src="' + R.esc(a.image_url) + '" alt="" loading="lazy" decoding="async" style="' + R.focusStyle(a.image_url) + '">'
+      ? '<img src="' + R.esc(R.bild(a.image_url, true)) + '" alt="" loading="lazy" decoding="async" style="' + R.focusStyle(a.image_url) + '">'
       : '<div class="ph" style="' + R.placeholder(a.category) + '" aria-hidden="true"></div>';
   }
   R.tile = function (a, cls) {

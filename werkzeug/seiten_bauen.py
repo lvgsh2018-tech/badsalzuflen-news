@@ -7,13 +7,19 @@ Kopiert die Seite und legt zusätzlich an, was Suchmaschinen und Link-Vorschauen
   beitrag/liste.js     welche Beiträge und Meldungen eine feste Seite haben
   sitemap.xml          Inhaltsverzeichnis für Suchmaschinen
   stand.txt            Prüfsumme; daran erkennt der Zeitplan, ob neu veröffentlicht werden muss
+  bilder/<name>        Kopie jedes Bildes aus dem Supabase-Speicher „bilder“, bilder/klein/<name> verkleinert
+                       für Kacheln (seit 2026-12-08: Bilder kommen von der eigenen Seite statt von Supabase,
+                       weil Supabase sonst das kostenlose Datenkontingent sprengt)
 
 Aufruf:  python3 werkzeug/seiten_bauen.py
-Braucht nur Python, keine Zusatzpakete. Läuft automatisch über .github/workflows/seite.yml.
+Braucht nur Python; für die kleinen Kachelbilder zusätzlich Pillow (fehlt es, gibt es nur die großen Kopien).
+Läuft automatisch über .github/workflows/seite.yml. Geladene Bilder werden in .bildcache/ aufgehoben (bei GitHub
+zwischen den Läufen gesichert), damit jedes Bild nur ein einziges Mal von Supabase geholt wird.
 """
 import hashlib
 import html
 import json
+import os
 import re
 import shutil
 import sys
@@ -31,10 +37,93 @@ BERLIN = ZoneInfo('Europe/Berlin')
 MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August',
           'September', 'Oktober', 'November', 'Dezember']
 # Gehört nicht auf die veröffentlichte Seite
-SKIP = shutil.ignore_patterns('.git', '.github', '.claude', '.DS_Store', '.gitignore', '_site', '__pycache__',
+SKIP = shutil.ignore_patterns('.git', '.github', '.claude', '.DS_Store', '.gitignore', '_site', '__pycache__', '.bildcache',
                               'werkzeug', 'supabase', 'design-system', 'README.md')
 # Feste Unterseiten fürs Inhaltsverzeichnis (Impressum, Datenschutz, Redaktion bleiben draußen)
 PAGES = ['', 'blaulicht.html', 'termine.html', 'angebot.html', 'werbung.html', 'team.html', 'kontakt.html']
+
+
+CACHE = ROOT / '.bildcache'
+KLEIN = 900  # längste Seite der Kachelbilder in Pixeln
+# Bilder mit eigener Kopie: Name → 1 (nur groß) oder 2 (groß und klein). Wird in main() gefüllt.
+EIGENE = {}
+
+
+def eigen(url, base, klein=False):
+    """Supabase-Bildadresse → Adresse der eigenen Kopie auf badsalzuflennews.de (gleiche Regel wie R.bild in render.js)."""
+    url = url or ''
+    own = base + '/storage/v1/object/public/bilder/'
+    if not url.startswith(own):
+        return url
+    name = re.sub(r'[#?].*$', '', url[len(own):])
+    if name not in EIGENE:
+        return url
+    return '/bilder/' + ('klein/' if klein and EIGENE[name] == 2 else '') + name
+
+
+def holen(url, timeout=60):
+    req = urllib.request.Request(url, headers={'User-Agent': 'BadSalzuflenNews-Seitenbau/1.0'})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read()
+
+
+def bilder(base, key):
+    """Kopiert alle Bilder aus dem Speicher „bilder“ nach _site/bilder/ (plus verkleinerte Fassung).
+    Reihenfolge der Quellen: .bildcache/ → schon veröffentlichte Kopie auf badsalzuflennews.de → Supabase.
+    Gibt zurück, ob neue Dateien in .bildcache/ gelandet sind."""
+    namen, offset = [], 0
+    while True:
+        req = urllib.request.Request(base + '/storage/v1/object/list/bilder', method='POST',
+                                     data=json.dumps({'prefix': '', 'limit': 1000, 'offset': offset}).encode(),
+                                     headers={'apikey': key, 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json'})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            teil = json.load(r)
+        namen += [x['name'] for x in teil if x.get('id') and re.fullmatch(r'[A-Za-z0-9._-]+', x.get('name') or '')]
+        if len(teil) < 1000:
+            break
+        offset += 1000
+    # Zum Ausprobieren auf dem Mac: BILDER_PROBE=10 holt nur die 10 neuesten, spart Datenvolumen bei Supabase.
+    if os.environ.get('BILDER_PROBE'):
+        namen = sorted(namen, reverse=True)[:int(os.environ['BILDER_PROBE'])]
+    try:
+        from PIL import Image
+    except ImportError:
+        Image = None
+        print('Pillow fehlt: keine kleinen Kachelbilder, es werden die großen Kopien benutzt.')
+    (CACHE / 'klein').mkdir(parents=True, exist_ok=True)
+    neu, von_supabase, fehler = False, 0, 0
+    for n in namen:
+        gross, klein = CACHE / n, CACHE / 'klein' / n
+        if not gross.exists():
+            daten = None
+            try:
+                daten = holen(SITE + 'bilder/' + n)
+            except Exception:
+                try:
+                    daten = holen(base + '/storage/v1/object/public/bilder/' + n)
+                    von_supabase += 1
+                except Exception as e:
+                    print('Bild nicht erreichbar, bleibt bei Supabase:', n, e)
+                    fehler += 1
+                    continue
+            gross.write_bytes(daten)
+            neu = True
+        if Image and not klein.exists():
+            try:
+                with Image.open(gross) as im:
+                    if max(im.size) > KLEIN:
+                        im = im.convert('RGB')
+                        im.thumbnail((KLEIN, KLEIN), Image.LANCZOS)
+                        im.save(klein, 'JPEG', quality=78, optimize=True, progressive=True)
+                    else:
+                        shutil.copyfile(gross, klein)
+                neu = True
+            except Exception as e:
+                print('Kleines Bild nicht machbar:', n, e)
+        EIGENE[n] = 2 if klein.exists() else 1
+    shutil.copytree(CACHE, OUT / 'bilder', dirs_exist_ok=True)
+    print('%d Bilder kopiert (%d neu von Supabase geholt, %d nicht erreichbar)' % (len(EIGENE), von_supabase, fehler))
+    return neu
 
 
 def esc(s):
@@ -131,7 +220,7 @@ def sanitize(body, base):
             return '<br>'
         if tag == 'img':
             src = attrs.get('src') or ''
-            return '<img src="%s" alt="" loading="lazy" decoding="async">' % esc(src) if src.startswith(own) else ''
+            return '<img src="%s" alt="" loading="lazy" decoding="async">' % esc(eigen(src, base)) if src.startswith(own) else ''
         if tag == 'figcaption' and not text(node).strip():
             return ''
         if tag == 'figure' and '<img' not in inner:
@@ -190,7 +279,9 @@ def swap(page, old, new):
 def article_page(tpl, a, base):
     url = SITE + 'beitrag/' + a['slug'] + '.html'
     title, desc = a['title'], description(a)
-    image = re.sub(r'#.*$', '', a.get('image_url') or '') or SITE + 'assets/img/og-bild.png'
+    image = re.sub(r'#.*$', '', eigen(a.get('image_url'), base)) or SITE + 'assets/img/og-bild.png'
+    if image.startswith('/'):
+        image = SITE.rstrip('/') + image
     ld = {
         '@context': 'https://schema.org', '@type': 'NewsArticle', 'headline': title[:110], 'description': desc,
         'image': [image], 'datePublished': when(a['published_at']).isoformat(),
@@ -219,7 +310,7 @@ def article_page(tpl, a, base):
         '<span class="tag tag-dark">%s</span><h1>%s</h1>' % (esc(a.get('category')), esc(title)) +
         '<p class="article-meta">%s · %d Min. Lesezeit</p>' % (date_de(a['published_at']), read_minutes(a.get('body'))) +
         (oben or ('<figure><img src="%s" alt="">%s</figure>' % (
-            esc(a['image_url']),
+            esc(eigen(a['image_url'], base)),
             '<figcaption>%s</figcaption>' % esc(a['image_credit']) if a.get('image_credit') else '')
          if a.get('image_url') else '')) +
         ('<p class="article-lede">%s</p>' % esc(a['teaser']) if a.get('teaser') else '') +
@@ -337,6 +428,11 @@ def main():
     if OUT.exists():
         shutil.rmtree(OUT)
     shutil.copytree(ROOT, OUT, ignore=SKIP)
+    try:
+        neue_bilder = bilder(base, key)
+    except Exception as e:  # Ohne Kopien zeigt die Seite die Bilder wie bisher direkt von Supabase
+        print('Bilder nicht kopiert, die Seite nutzt weiter Supabase:', e)
+        neue_bilder = False
 
     tpl = (ROOT / 'artikel.html').read_text(encoding='utf-8')
     (OUT / 'beitrag').mkdir(exist_ok=True)
@@ -348,9 +444,11 @@ def main():
         (OUT / 'blaulicht' / (m['source_id'] + '.html')).write_text(blaulicht_page(tpl_bl, m, base), encoding='utf-8')
     (OUT / 'beitrag/liste.js').write_text(
         '/* Automatisch erzeugt: Beiträge und Blaulicht-Meldungen mit fester Seite. */\n'
-        'window.BSN_SEITEN = %s;\nwindow.BSN_BLAULICHT = %s;\n' % (
+        'window.BSN_SEITEN = %s;\nwindow.BSN_BLAULICHT = %s;\n'
+        '/* Bilder mit eigener Kopie unter bilder/ (2 = auch klein unter bilder/klein/) */\nwindow.BSN_BILDER = %s;\n' % (
             json.dumps({a['slug']: 1 for a in arts}, separators=(',', ':')),
-            json.dumps({m['source_id']: 1 for m in bls}, separators=(',', ':'))), encoding='utf-8')
+            json.dumps({m['source_id']: 1 for m in bls}, separators=(',', ':')),
+            json.dumps(EIGENE, separators=(',', ':'), sort_keys=True)), encoding='utf-8')
     (OUT / 'sitemap.xml').write_text(sitemap(arts, bls), encoding='utf-8')
 
     h = hashlib.sha256()
@@ -359,6 +457,10 @@ def main():
         h.update(f.read_bytes())
     (OUT / 'stand.txt').write_text(h.hexdigest() + '\n', encoding='utf-8')
     print('%d Beitragsseiten und %d Blaulicht-Seiten gebaut, Stand %s' % (len(arts), len(bls), h.hexdigest()[:12]))
+    # Für GitHub: nur wenn neue Bilder dazugekommen sind, wird .bildcache/ neu gesichert.
+    if os.environ.get('GITHUB_OUTPUT'):
+        with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+            f.write('neue_bilder=%s\n' % ('ja' if neue_bilder else 'nein'))
 
 
 if __name__ == '__main__':
