@@ -5,7 +5,7 @@
   /* Rolle: 'chef' darf alles, 'redaktion' alles außer Werbung (siehe supabase/rollen.sql). */
   var rolle = 'chef', NUR_CHEF = ['werbung', 'anzeige'];
   function darf(bereich) { return rolle === 'chef' || (rolle === 'redaktion' && NUR_CHEF.indexOf(bereich) < 0); }
-  var CREDITS = ['Foto: Stadt Bad Salzuflen', 'Foto: Lennart Schleef', 'Symbolbild', 'Symbolbild (KI-generiert)'];
+  var CREDITS = ['Foto: Stadt Bad Salzuflen', 'Foto: Lennart Schleef', 'Foto: Leonard Lefhalm', 'Foto: Mathis Matysiok', 'Symbolbild', 'Symbolbild (KI-generiert)'];
 
   /* ---------- Hilfen ---------- */
   function toast(msg, bad) {

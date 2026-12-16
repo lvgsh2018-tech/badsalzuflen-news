@@ -38,10 +38,21 @@
     }).catch(function () { box.innerHTML = '<p class="posts-note">Die Meldungen lassen sich gerade nicht laden.</p>'; });
   }
 
+  /* „Meldung teilen“ unter jeder Meldung: derselbe Baustein wie bei den Beiträgen (WhatsApp, Facebook, E-Mail, Link) */
+  function teilen(box, titel) {
+    if (box.querySelector('.share')) return;
+    var url = built ? location.origin + location.pathname : new URL(R.blUrl({ source_id: sid }), document.baseURI).href;
+    box.insertAdjacentHTML('beforeend', R.shareHTML({ href: url, title: titel })
+      .replace('aria-label="Beitrag teilen"', 'aria-label="Meldung teilen"')
+      .replace('>Beitrag teilen<', '>Meldung teilen<'));
+  }
+
   function showOne() {
     document.getElementById('liste').hidden = true;
     document.getElementById('einzeln').hidden = false;
     var box = document.getElementById('bl-article');
+    /* Feste Seite: Meldung steht schon da, Teilen sofort anbieten */
+    if (built) { var h = box.querySelector('h1'); if (h) teilen(box, h.textContent); }
     BSN.getBlaulicht(sid).then(function (m) {
       if (!m || m.hidden) {
         /* Zurückgezogene Meldung: auch Suchmaschinen sollen sie vergessen */
@@ -59,6 +70,7 @@
         '<div class="article-body">' + R.sanitize(m.body) + '</div>' +
         '<p class="bl-source"><strong>Quelle:</strong> ' + R.esc(q.name) + ', ' + q.seite + ' — ' +
         '<a href="' + R.esc(q.url) + '" target="_blank" rel="noopener noreferrer">' + R.esc(q.url) + '</a></p>';
+      teilen(box, m.title);
     }).catch(function () { if (!built) box.innerHTML = '<p class="posts-note">Die Meldung lässt sich gerade nicht laden.</p>'; });
   }
 
