@@ -31,7 +31,14 @@
   function kannTeilen() {
     try { return !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'x.png', { type: 'image/png' })] })); } catch (x) { return false; }
   }
-  function teilen(dateien) {
+  /* „In Fotos sichern": iPhone und Safari öffnen das Teilen-Fenster („Bild sichern" / „Zu Fotos hinzufügen"),
+     wo das nicht geht (z. B. Chrome am Mac), wird das Bild heruntergeladen. */
+  function teilen(dateien, toast) {
+    if (!kannTeilen()) {
+      dateien.forEach(function (f, i) { setTimeout(function () { herunterladen(f, f.name); }, i * 350); });
+      if (toast) toast('Heruntergeladen. Direkt in Fotos geht es auf dem iPhone oder in Safari.');
+      return Promise.resolve();
+    }
     return navigator.share({ files: dateien }).catch(function (x) { if (x && x.name !== 'AbortError') throw x; });
   }
 
@@ -89,7 +96,7 @@
         '<p class="gen-hilfe">Mit gleicher Apple-ID kannst du ihn direkt auf dem iPhone in den Link-Sticker einfügen.</p></section>') +
 
       '<section class="panel"><button class="btn btn-primary gen-breit" type="button" id="sFertig">' + NAME + ' herunterladen</button>' +
-      '<button class="btn btn-secondary gen-breit" type="button" id="sTeilen" hidden style="margin-top:10px">Teilen / in Fotos sichern</button></section>' +
+      '<button class="btn btn-secondary gen-breit" type="button" id="sTeilen" style="margin-top:10px">In Fotos sichern</button></section>' +
       '</div></div>';
 
     function regler(id, l, a, b, s, einheit) {
@@ -223,10 +230,9 @@
       var p = fertigesBild(); if (!p) return;
       p.then(function (x) { herunterladen(x.blob, x.name); toast(NAME + ' ist fertig: ' + x.name); }).catch(function (x) { toast(x.message, true); });
     });
-    $('sTeilen').hidden = !kannTeilen();
     $('sTeilen').addEventListener('click', function () {
       var p = fertigesBild(); if (!p) return;
-      p.then(function (x) { return teilen([new File([x.blob], x.name, { type: 'image/png' })]); }).catch(function (x) { toast(x.message, true); });
+      p.then(function (x) { return teilen([new File([x.blob], x.name, { type: 'image/png' })], toast); }).catch(function (x) { toast(x.message, true); });
     });
 
     // Kommt man über „Anpassen“ von einem Artikel, ist schon alles vorausgefüllt.
@@ -295,7 +301,7 @@
           '<button class="btn btn-secondary btn-sm" type="button" data-swmitte>Mitte nehmen</button>' +
           '<button class="btn-ghost" type="button" data-swzu>Fertig</button></div></div></div>' +
           '<div class="side-row"><button class="btn btn-primary btn-sm" type="button" data-salle="' + s + '" disabled>Alle ' + liste.length + ' Bilder herunterladen</button>' +
-          '<button class="btn btn-secondary btn-sm" type="button" data-steilen="' + s + '" hidden disabled>Teilen / in Fotos sichern</button></div>';
+          '<button class="btn btn-secondary btn-sm" type="button" data-steilen="' + s + '" disabled>In Fotos sichern</button></div>';
       }).join('') +
       '<p class="gen-status" id="pSStatus" aria-live="polite">Bilder werden gezeichnet …</p></section>';
   }
@@ -325,7 +331,6 @@
     }
     function bereit(an) {
       view.querySelectorAll('[data-sk], [data-salle], [data-steilen]').forEach(function (k) { k.disabled = !an; });
-      view.querySelectorAll('[data-steilen]').forEach(function (k) { k.hidden = !kannTeilen(); });
     }
     Promise.all([Z.laden(), Promise.all(strecken.map(function (liste) {
       return Promise.all(liste.map(function (url) { return bildVon(url).catch(function () { return null; }); }));
@@ -434,7 +439,7 @@
     view.querySelectorAll('[data-steilen]').forEach(function (k) {
       k.addEventListener('click', function () {
         // Teilen muss direkt auf den Tipp folgen (iPhone), deshalb die schon fertigen Dateien nehmen.
-        teilen(fertig[k.dataset.steilen].map(function (x) { return new File([x.blob], x.name, { type: 'image/jpeg' }); })).catch(function (x) { toast(x.message, true); });
+        teilen(fertig[k.dataset.steilen].map(function (x) { return new File([x.blob], x.name, { type: 'image/jpeg' }); }), toast).catch(function (x) { toast(x.message, true); });
       });
     });
   }
@@ -455,7 +460,7 @@
       '<section class="panel paket-ende"><label class="field" style="margin-top:0"><span>Artikel-Adresse (für den Link-Sticker)</span><input type="url" id="pLink" readonly value="' + esc(U.link) + '"></label>' +
       '<div class="side-row"><button class="btn btn-secondary btn-sm" type="button" id="pKopieren">Link kopieren</button>' +
       '<button class="btn btn-secondary btn-sm" type="button" id="pBeide" disabled>Beide herunterladen</button>' +
-      '<button class="btn btn-secondary btn-sm" type="button" id="pTeilen" hidden disabled>Teilen / in Fotos sichern</button>' +
+      '<button class="btn btn-secondary btn-sm" type="button" id="pTeilen" disabled>In Fotos sichern</button>' +
       '<a class="btn-ghost" href="#beitraege">Zur Beitragsliste</a></div>' +
       '<p class="gen-status" id="pStatus" aria-live="polite">Bilder werden gezeichnet …</p></section>';
 
@@ -471,7 +476,6 @@
       }));
     }).then(function () {
       view.querySelectorAll('[data-laden], #pBeide, #pTeilen').forEach(function (k) { k.disabled = false; });
-      $('pTeilen').hidden = !kannTeilen();
       $('pStatus').textContent = '';
     }).catch(function (x) { $('pStatus').textContent = 'Das hat nicht geklappt: ' + x.message; });
 
@@ -483,7 +487,7 @@
       setTimeout(function () { herunterladen(fertig.beitrag.blob, fertig.beitrag.name); }, 400);
     });
     $('pTeilen').addEventListener('click', function () {
-      teilen(['story', 'beitrag'].map(function (f) { return new File([fertig[f].blob], fertig[f].name, { type: 'image/png' }); })).catch(function (x) { toast(x.message, true); });
+      teilen(['story', 'beitrag'].map(function (f) { return new File([fertig[f].blob], fertig[f].name, { type: 'image/png' }); }), toast).catch(function (x) { toast(x.message, true); });
     });
     $('pKopieren').addEventListener('click', function () {
       var k = this;
