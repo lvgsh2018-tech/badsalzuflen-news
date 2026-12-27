@@ -10,7 +10,8 @@
   try { localStorage.removeItem('bsn_theme'); } catch (e) {}
 
   // Weihnachtsfassung (weihnachten.js): eine feste Ansicht, gespeicherte Wahl bleibt erhalten.
-  var fest = root.classList.contains('weihnachten');
+  // Seit der dunkelblauen Fassung gibt es nur noch eine Ansicht, unabhängig vom Gerät.
+  var fest = true;
 
   function gewaehlt() {
     if (fest) return 'dark';
@@ -25,7 +26,7 @@
     leiste[(metas[i].getAttribute('media') || '').indexOf('dark') > -1 ? 'dark' : 'light'] = metas[i].getAttribute('content');
   }
 
-  if (fest) { leiste.light = leiste.dark = '#183A2C'; }
+  if (fest) { leiste.light = leiste.dark = root.classList.contains('weihnachten') ? '#183A2C' : '#25467A'; }
 
   function apply() {
     var wahl = gewaehlt();

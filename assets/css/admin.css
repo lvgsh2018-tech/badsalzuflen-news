@@ -1,7 +1,7 @@
 /* Redaktionsbereich */
 /* Lavendel-Verlauf oben wie auf der Nachrichtenseite */
 body.admin { background: linear-gradient(180deg, #DCCBF3 0%, #E9DEF8 45%, var(--color-cream) 100%) top / 100% 900px no-repeat, var(--color-cream); }
-:root[data-theme="dark"] body.admin { background: linear-gradient(180deg, #3A2D57 0%, #2A2340 45%, var(--color-cream) 100%) top / 100% 900px no-repeat, var(--color-cream); }
+:root[data-theme="dark"] body.admin { background: linear-gradient(180deg, #25467A 0%, #1A3159 45%, var(--color-cream) 100%) top / 100% 900px no-repeat, var(--color-cream); }
 .admin-bar {
   position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
   padding: 10px clamp(14px, 3vw, 32px);
@@ -9,7 +9,7 @@ body.admin { background: linear-gradient(180deg, #DCCBF3 0%, #E9DEF8 45%, var(--
   backdrop-filter: saturate(180%) blur(18px); -webkit-backdrop-filter: saturate(180%) blur(18px);
   border-bottom: 1px solid rgba(30, 58, 102, 0.1);
 }
-:root[data-theme="dark"] .admin-bar { background: rgba(58, 45, 87, 0.8); border-bottom-color: rgba(255, 255, 255, 0.08); }
+:root[data-theme="dark"] .admin-bar { background: rgba(37, 70, 122, 0.8); border-bottom-color: rgba(255, 255, 255, 0.08); }
 .admin-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 700 1.1rem var(--font-head); color: var(--color-navy); }
 :root[data-theme="dark"] .admin-brand { color: #F1EEF9; }
 .admin-brand img { height: 40px; width: auto; }
@@ -30,7 +30,7 @@ body.admin { background: linear-gradient(180deg, #DCCBF3 0%, #E9DEF8 45%, var(--
   /* Safari färbt die Statusleiste nach einer festen Fläche ganz oben (wie die Kopfleiste der Nachrichtenseite).
      Ohne sie nimmt es Creme und legt seine Unschärfe über das Logo. */
   body.admin::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 8px; background: #DCCBF3; z-index: 41; pointer-events: none; }
-  :root[data-theme="dark"] body.admin::before { background: #3A2D57; }
+  :root[data-theme="dark"] body.admin::before { background: #25467A; }
 }
 .btn-sm { padding: 10px 20px; font-size: 0.9rem; }
 .btn-ghost { background: none; border: 0; cursor: pointer; min-height: 44px; padding: 0 12px; font: 600 0.88rem var(--font-body); color: var(--color-text-soft); text-decoration: none; display: inline-flex; align-items: center; border-radius: 999px; }
@@ -299,7 +299,7 @@ table.posts td.t a { color: var(--color-text); text-decoration: none; }
 .cp-tag.heute { box-shadow: inset 0 0 0 2px var(--color-navy); }
 :root[data-theme="dark"] .cp-tag.heute { box-shadow: inset 0 0 0 2px var(--color-gold); }
 .cp-tag.drueber { box-shadow: inset 0 0 0 2px var(--color-gold); background: var(--color-lilac); }
-:root[data-theme="dark"] .cp-tag.drueber { background: #33294A; }
+:root[data-theme="dark"] .cp-tag.drueber { background: #2A4472; }
 .cp-nr { display: flex; align-items: center; gap: 4px; width: 100%; min-height: 26px; padding: 0 4px; border: 0; border-radius: 6px; background: none; cursor: pointer;
   font: 700 0.82rem var(--font-body); color: var(--color-text); text-align: left; }
 .cp-nr small { font-weight: 500; color: var(--color-text-soft); }
@@ -484,3 +484,13 @@ table.posts td.t a { color: var(--color-text); text-decoration: none; }
 .kein-zugriff h1 { margin-bottom: 12px; }
 .kein-zugriff p { color: var(--color-text-soft); margin: 0 0 12px; }
 .kein-zugriff .side-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+
+/* Lesbarkeit auf Dunkelblau (2026-12-27) */
+:root[data-theme="dark"] .title-input::placeholder { color: rgba(241, 238, 249, 0.6); }
+:root[data-theme="dark"] .btn-ghost:hover, :root[data-theme="dark"] .cp-mehr:hover { color: #FFFFFF; background: rgba(255, 255, 255, 0.08); }
+:root[data-theme="dark"] .body-edit:focus { border-color: var(--color-gold); }
+:root[data-theme="dark"] body.admin input[type="checkbox"], :root[data-theme="dark"] body.admin input[type="range"] { accent-color: var(--color-gold); }
+:root[data-theme="dark"] .gen-ablage.drueber { border-color: var(--color-gold); background: #2A4472; }
+:root[data-theme="dark"] .cp-tag.heute { box-shadow: inset 0 0 0 2px var(--color-gold); }
+:root[data-theme="dark"] .cp-tag.heute .cp-nr-kurz { color: var(--color-gold); }
+:root[data-theme="dark"] .admin-tabs a:not([aria-current="page"]) { color: #F1EEF9; }

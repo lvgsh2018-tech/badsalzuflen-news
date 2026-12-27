@@ -25,11 +25,11 @@
 
 /* ---------- Nachrichten-Tafel ---------- */
 .newsboard-wrap { padding: 6px 0 clamp(40px, 6vw, 72px); background: linear-gradient(180deg, #DCCBF3 0%, #E9DEF8 45%, var(--color-cream) 100%); }
-:root[data-theme="dark"] .newsboard-wrap { background: linear-gradient(180deg, #3A2D57 0%, #2A2340 45%, var(--color-cream) 100%); }
+:root[data-theme="dark"] .newsboard-wrap { background: linear-gradient(180deg, #25467A 0%, #1A3159 45%, var(--color-cream) 100%) top / 100% 900px no-repeat, var(--color-cream); }
 /* Verlauf läuft bis ganz nach oben unter die Kopfleiste, Kopfleiste in derselben Farbe getönt. */
 main > .newsboard-wrap:first-child { margin-top: -68px; padding-top: 74px; }
 body:has(.newsboard-wrap) .site-header::before { background: linear-gradient(to bottom, rgba(220, 203, 243, 0.85) 0%, rgba(220, 203, 243, 0.7) 55%, rgba(220, 203, 243, 0) 100%); }
-:root[data-theme="dark"] body:has(.newsboard-wrap) .site-header::before { background: linear-gradient(to bottom, rgba(58, 45, 87, 0.85) 0%, rgba(58, 45, 87, 0.7) 55%, rgba(58, 45, 87, 0) 100%); }
+:root[data-theme="dark"] body:has(.newsboard-wrap) .site-header::before { background: linear-gradient(to bottom, rgba(37, 70, 122, 0.85) 0%, rgba(37, 70, 122, 0.7) 55%, rgba(37, 70, 122, 0) 100%); }
 .newsboard { max-width: 1140px; margin: 0 auto; padding: 8px 24px 0; }
 .board-bar { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-bottom: 18px; }
 
@@ -48,7 +48,7 @@ body:has(.newsboard-wrap) .site-header::before { background: linear-gradient(to 
   .s3 h3 { font-size: 0.95rem; }
   /* kleine Kacheln: ganze Überschrift, höchstens drei Zeilen, dann … */
   .s3 h3 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
-  .s3 .tag { font-size: 0.64rem; padding: 4px 9px; }
+  .s3 .tag { font-size: 0.64rem; padding: calc(4px + 0.1em) 9px calc(4px - 0.1em); }
   .tile--lead .tile-body { padding: 22px 22px 24px; }
   .tile { border-radius: 22px; }
 }
@@ -73,13 +73,14 @@ body:has(.newsboard-wrap) .site-header::before { background: linear-gradient(to 
 .tile--lead .tile-body { padding: 28px 30px 30px; }
 
 .tag {
-  display: inline-block; padding: 5px 12px; border-radius: 999px;
-  background: var(--color-lilac); color: var(--color-navy);
+  /* Großbuchstaben sitzen in der Zeile etwas zu hoch: 0.1em nach unten, dann ist der Abstand oben und unten gleich */
+  display: inline-block; padding: calc(5px + 0.1em) 12px calc(5px - 0.1em); border-radius: 999px;
+  background: #CFE0F7; color: #142845;
   font: 700 0.72rem/1.2 var(--font-body); letter-spacing: 0.07em; text-transform: uppercase;
   align-self: flex-start; /* nur so breit wie die Schrift, auch in Spalten-Layouts */
 }
 .tag-dark { background: var(--color-lilac); color: var(--color-navy); }
-:root[data-theme="dark"] .tag-dark { background: #33294A; color: #F1EEF9; }
+:root[data-theme="dark"] .tag-dark { background: #CFE0F7; color: #142845; }
 
 .board-empty {
   grid-column: 1 / -1; padding: 56px 28px; text-align: center;
@@ -99,7 +100,7 @@ body:has(.newsboard-wrap) .site-header::before { background: linear-gradient(to 
 }
 :root[data-theme="dark"] .chip { color: #F1EEF9; border-color: rgba(241, 238, 249, 0.3); }
 .chip:hover { background: var(--color-lilac); }
-:root[data-theme="dark"] .chip:hover { background: #33294A; }
+:root[data-theme="dark"] .chip:hover { background: #2A4472; }
 .chip[aria-pressed="true"] { background: var(--color-navy); color: #fff; border-color: var(--color-navy); }
 :root[data-theme="dark"] .chip[aria-pressed="true"] { background: var(--color-gold); color: #142845; border-color: var(--color-gold); }
 .chip:focus-visible { outline: 3px solid var(--color-gold); outline-offset: 2px; }
@@ -175,7 +176,7 @@ body:has(.newsboard-wrap) .site-header::before { background: linear-gradient(to 
 .preview-flag { background: var(--color-gold); color: #142845; font-weight: 700; text-align: center; padding: 10px 16px; font-size: 0.9rem; }
 
 /* ---------- Anmeldung ---------- */
-.auth-page { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: linear-gradient(150deg, #1E3A66 0%, #2A5490 48%, #7A6FC0 100%); }
+.auth-page { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: linear-gradient(160deg, #25467A 0%, #1A3159 50%, #14233F 100%); }
 .auth-card { width: 100%; max-width: 420px; background: var(--color-white); border-radius: var(--radius-l); padding: 36px 32px; box-shadow: 0 24px 60px rgba(10, 18, 36, 0.35); }
 .auth-card img { height: 56px; width: auto; margin: 0 auto 18px; }
 :root[data-theme="dark"] .auth-card img { filter: brightness(0) invert(1); }
@@ -189,7 +190,7 @@ body:has(.newsboard-wrap) .site-header::before { background: linear-gradient(to 
   border: 1.5px solid rgba(30, 58, 102, 0.25); border-radius: 12px;
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
-:root[data-theme="dark"] .field input, :root[data-theme="dark"] .field select, :root[data-theme="dark"] .field textarea { border-color: rgba(241, 238, 249, 0.25); background: #191622; }
+:root[data-theme="dark"] .field input, :root[data-theme="dark"] .field select, :root[data-theme="dark"] .field textarea { border-color: rgba(241, 238, 249, 0.25); background: #14233F; }
 .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--color-navy); box-shadow: 0 0 0 3px rgba(217, 164, 65, 0.45); }
 .field textarea { resize: vertical; min-height: 84px; }
 .form-error { margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; background: #FDE8E8; color: #8A1C1C; font-weight: 600; font-size: 0.92rem; }
@@ -291,7 +292,7 @@ body:has(.newsboard-wrap) .site-header::before { background: linear-gradient(to 
 .share-native:hover { background: var(--color-navy-dark); border-color: var(--color-navy-dark); }
 .share-btn.is-done { background: var(--color-lilac); }
 :root[data-theme="dark"] .share-btn { color: #F1EEF9; border-color: rgba(255, 255, 255, 0.22); }
-:root[data-theme="dark"] .share-btn:hover, :root[data-theme="dark"] .share-btn.is-done { background: #33294A; border-color: transparent; }
+:root[data-theme="dark"] .share-btn:hover, :root[data-theme="dark"] .share-btn.is-done { background: #2A4472; border-color: transparent; }
 :root[data-theme="dark"] .share-native { background: var(--color-gold); border-color: var(--color-gold); color: #142845; }
 :root[data-theme="dark"] .share-native:hover { background: var(--color-gold); opacity: 0.9; }
 @media (max-width: 520px) {

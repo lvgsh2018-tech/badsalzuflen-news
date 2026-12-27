@@ -2,7 +2,7 @@
    Jede Anzeige trägt sichtbar das Schild „Anzeige“. */
 
 .ad-label {
-  display: inline-block; padding: 4px 10px; border-radius: 999px;
+  display: inline-block; padding: calc(4px + 0.1em) 10px calc(4px - 0.1em); border-radius: 999px;
   font: 700 0.66rem/1.2 var(--font-body); letter-spacing: 0.09em; text-transform: uppercase;
   background: var(--color-gold); color: #142845; vertical-align: middle;
 }
@@ -18,7 +18,7 @@
 .ad-tile .ad-cta { display: inline-block; margin-top: 10px; font: 700 .85rem var(--font-body); color: var(--color-gold); }
 @media (max-width: 600px) {
   .ad-tile.s3 .tile-body p { display: none; }
-  .ad-tile .ad-label { font-size: .6rem; padding: 4px 8px; }
+  .ad-tile .ad-label { font-size: .6rem; padding: calc(4px + 0.1em) 8px calc(4px - 0.1em); }
 }
 
 /* Anzeige unter dem Artikel, über „Beitrag teilen“ */
@@ -75,5 +75,5 @@
 .ad-kennung { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: .88rem; color: var(--color-text-soft); }
 /* „Anzeige“ und Thema nebeneinander in einer Reihe */
 .tag-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.tag-row .ad-label { padding: 5px 10px; }
+.tag-row .ad-label { padding: calc(5px + 0.1em) 10px calc(5px - 0.1em); }
 #article .ad-inline + .ad-inline { margin-top: 14px; }

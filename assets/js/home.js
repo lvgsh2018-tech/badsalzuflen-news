@@ -21,13 +21,8 @@
 
   function mischen(l) { l = l.slice(); for (var i = l.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = l[i]; l[i] = l[j]; l[j] = t; } return l; }
   function istBl(a) { return !!a.blaulicht; }
-  /* Wetter-Kachel: steht unten rechts in den vier kleinen Kacheln, Inhalt kommt aus wetter.js */
-  var WETTER = { wetter: true };
-  function T(x, cls) {
-    /* In der Gewinnspielzeit steht an dieser Stelle die Gewinnspiel-Vorschau (advent-vorschau.js) */
-    if (x === WETTER && window.BSNAdvent) return BSNAdvent.html(cls);
-    return x === WETTER ? '<section class="tile wetter-kachel ' + cls + '" id="wetter" aria-label="Wetter in Bad Salzuflen"><div class="tile-body"></div></section>' : R.tile(x, cls);
-  }
+  /* Seit 27.12.2026 keine Wetter- und keine Gewinnspiel-Kachel mehr, alle Plätze sind Nachrichten */
+  function T(x, cls) { return R.tile(x, cls); }
 
   /* Mit Anzeigen-Kacheln: Anzeigen kommen zu den Beiträgen dazu, keine fällt weg und es gibt keine Obergrenze.
      Die erste kleine Anzeige sitzt oben rechts (nie direkt neben Blaulicht), alle weiteren bekommen eigene Reihen
@@ -80,12 +75,10 @@
     var featured = top;
     var rest = articles.concat(bls).filter(function (a) { return a !== top; })
       .sort(function (a, b) { return time(b) - time(a); }).slice(0, BOARD - 1);
-    if ((window.BSNWetter || window.BSNAdvent) && rest.length >= 4) { rest = rest.slice(0, BOARD - 2); rest.splice(3, 0, WETTER); }
     var tileAds = (ads || []).filter(function (a) { return /^kachel/.test(a.platz); });
     if (tileAds.length && window.BSNAnzeigen && rest.length >= 4) {
       grid.innerHTML = boardMitAnzeigen(featured, rest, articles, tileAds);
       board.used = [featured].concat(rest);
-      if (window.BSNWetter) BSNWetter.kachel();
       return;
     }
     var html = '';
@@ -101,7 +94,6 @@
     }
     grid.innerHTML = html;
     board.used = [featured].concat(rest);
-    if (window.BSNWetter) BSNWetter.kachel();
   }
 
   function pool() {

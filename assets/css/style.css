@@ -26,22 +26,22 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --color-cream: #191622;
-    --color-white: #221E2E;
+    --color-cream: #14233F;
+    --color-white: #1D3157;
     --color-text: #F1EEF9;
     --color-text-soft: #C7C2DA;
-    --color-lilac-soft: #2A2438;
+    --color-lilac-soft: #22385F;
     --color-gold-ink: #D9A441;
     --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.35);
   }
 }
 :root[data-theme="dark"] {
-  --color-cream: #191622;
-  --color-white: #221E2E;
+  --color-cream: #14233F;
+  --color-white: #1D3157;
   --color-text: #F1EEF9;
   --color-text-soft: #C7C2DA;
   --color-gold-ink: #D9A441;
-  --color-lilac-soft: #2A2438;
+  --color-lilac-soft: #22385F;
   --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.35);
 }
 
@@ -105,11 +105,11 @@ a { color: var(--color-navy); }
   text-transform: uppercase;
   color: var(--color-navy);
   background: var(--color-lilac);
-  padding: 6px 16px;
+  padding: calc(6px + 0.1em) 16px calc(6px - 0.1em);
   border-radius: 999px;
   margin-bottom: 18px;
 }
-:root[data-theme="dark"] .eyebrow { color: #F1EEF9; background: #33294A; }
+:root[data-theme="dark"] .eyebrow { color: #142845; background: #CFE0F7; }
 
 /* Buttons */
 .btn {
@@ -167,9 +167,9 @@ a { color: var(--color-navy); }
 :root[data-theme="dark"] .site-header::before {
   background: linear-gradient(
     to bottom,
-    rgba(25, 22, 34, 0.85) 0%,
-    rgba(25, 22, 34, 0.7) 55%,
-    rgba(25, 22, 34, 0) 100%
+    rgba(20, 35, 63, 0.85) 0%,
+    rgba(20, 35, 63, 0.7) 55%,
+    rgba(20, 35, 63, 0) 100%
   );
 }
 
@@ -428,7 +428,7 @@ a { color: var(--color-navy); }
   box-shadow: var(--shadow-card);
   border-top: 3px solid var(--color-gold);
 }
-:root[data-theme="dark"] .card, :root[data-theme="dark"] .section-alt { background: #221E2E; }
+:root[data-theme="dark"] .card, :root[data-theme="dark"] .section-alt { background: #1D3157; }
 
 .card .icon {
   width: 48px; height: 48px;
@@ -622,9 +622,9 @@ a { color: var(--color-navy); }
 
 /* Lavendel-Verlauf oben wie auf Nachrichten- und Blaulicht-Seite, für alle übrigen Seiten (<body class="verlauf">) */
 body.verlauf { background: linear-gradient(180deg, #DCCBF3 0%, #E9DEF8 45%, var(--color-cream) 100%) top / 100% 900px no-repeat, var(--color-cream); }
-:root[data-theme="dark"] body.verlauf { background: linear-gradient(180deg, #3A2D57 0%, #2A2340 45%, var(--color-cream) 100%) top / 100% 900px no-repeat, var(--color-cream); }
+:root[data-theme="dark"] body.verlauf { background: linear-gradient(180deg, #25467A 0%, #1A3159 45%, var(--color-cream) 100%) top / 100% 900px no-repeat, var(--color-cream); }
 body.verlauf .site-header::before { background: linear-gradient(to bottom, rgba(220, 203, 243, 0.85) 0%, rgba(220, 203, 243, 0.7) 55%, rgba(220, 203, 243, 0) 100%); }
-:root[data-theme="dark"] body.verlauf .site-header::before { background: linear-gradient(to bottom, rgba(58, 45, 87, 0.85) 0%, rgba(58, 45, 87, 0.7) 55%, rgba(58, 45, 87, 0) 100%); }
+:root[data-theme="dark"] body.verlauf .site-header::before { background: linear-gradient(to bottom, rgba(37, 70, 122, 0.85) 0%, rgba(37, 70, 122, 0.7) 55%, rgba(37, 70, 122, 0) 100%); }
 
 
 /* ---------- Schalter Hell/Dunkel im Menü ---------- */
@@ -705,3 +705,19 @@ body.verlauf .site-header::before { background: linear-gradient(to bottom, rgba(
   :root[data-theme="dark"] .ansicht button[aria-pressed="true"] { border-color: transparent; background: var(--color-gold); color: #142845; }
 }
 @media (prefers-reduced-motion: reduce) { .ansicht button { transition: none; } }
+
+/* Dunkelblaue Fassung (2026-12-27): Glas ohne Farbverstärkung, sonst leuchtet das Blau grell. */
+:root[data-theme="dark"] .site-header::before { backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+:root[data-theme="dark"] .nav-glass { backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+@media (max-width: 840px) { :root[data-theme="dark"] .nav-glass { backdrop-filter: none; -webkit-backdrop-filter: none; } }
+/* Symbol-Kästchen und Platzhalter ebenfalls hellblau statt lavendel */
+:root[data-theme="dark"] .card .icon, :root[data-theme="dark"] .callout .icon, :root[data-theme="dark"] .team-photo { background: #CFE0F7; color: #142845; }
+:root[data-theme="dark"] .card .icon svg, :root[data-theme="dark"] .callout .icon svg { color: #142845; }
+/* Lesbarkeit auf Dunkelblau: Knöpfe und Zustände, die vorher Navy auf Hell waren */
+:root[data-theme="dark"] .btn-primary { background: var(--color-gold); color: #142845; }
+:root[data-theme="dark"] .btn-primary:hover { background: #E6B65A; }
+:root[data-theme="dark"] .btn-secondary:hover { background: #F1EEF9; color: #142845; }
+:root[data-theme="dark"] .footer-links a:hover { color: #FFFFFF; }
+:root[data-theme="dark"] .pill:hover, :root[data-theme="dark"] .article-top .pill:hover { color: #FFFFFF; background: rgba(255, 255, 255, 0.16); }
+:root[data-theme="dark"] .field input:focus, :root[data-theme="dark"] .field select:focus, :root[data-theme="dark"] .field textarea:focus { border-color: var(--color-gold); }
+:root[data-theme="dark"] .contact-link { color: #F2C66B; }

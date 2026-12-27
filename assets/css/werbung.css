@@ -106,9 +106,9 @@
 .wb-browser-leiste {
   display: flex; align-items: center; gap: 6px;
   padding: 10px 12px;
-  background: #EEE8F7;
+  background: #E3ECF9;
 }
-.wb-browser-leiste i { width: 9px; height: 9px; border-radius: 50%; background: #CFC3E6; }
+.wb-browser-leiste i { width: 9px; height: 9px; border-radius: 50%; background: #AFC5E8; }
 .wb-browser-leiste span {
   margin-left: 10px; padding: 3px 12px;
   background: #FFFFFF; border-radius: 999px;
@@ -117,9 +117,9 @@
 .wb-browser-inhalt {
   display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
   padding: 14px;
-  background: #F8F2E7;
+  background: linear-gradient(180deg, #25467A, #14233F);
 }
-.wb-kachel { height: 92px; border-radius: 10px; background: linear-gradient(160deg, #E7DDF6, #F1EBFA); }
+.wb-kachel { height: 92px; border-radius: 10px; background: linear-gradient(160deg, #CFE0F7, #E3ECF9); }
 .wb-kachel-anzeige {
   display: flex; flex-direction: column; justify-content: flex-end; gap: 2px;
   padding: 10px 12px;
@@ -213,13 +213,13 @@
 :root[data-theme="dark"] .wb-vorschau {
   background:
     radial-gradient(60% 80% at 85% 10%, rgba(217, 164, 65, 0.22), transparent 70%),
-    linear-gradient(160deg, #33294A, #2A2438);
+    linear-gradient(160deg, #2A4472, #22385F);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .wb-vorschau {
     background:
       radial-gradient(60% 80% at 85% 10%, rgba(217, 164, 65, 0.22), transparent 70%),
-      linear-gradient(160deg, #33294A, #2A2438);
+      linear-gradient(160deg, #2A4472, #22385F);
   }
 }
 .wb-karte-text { padding: 28px 30px 30px; }
@@ -254,9 +254,9 @@
 .wb-mini-raster {
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
   padding: 12px;
-  background: #F8F2E7;
+  background: linear-gradient(180deg, #25467A, #14233F);
 }
-.wb-mini-raster span { height: 62px; border-radius: 8px; background: #E7DDF6; }
+.wb-mini-raster span { height: 62px; border-radius: 8px; background: #CFE0F7; }
 .wb-mini-raster .wb-an {
   height: 62px; align-self: auto;
   display: flex; align-items: flex-end; justify-content: flex-start;
@@ -289,7 +289,7 @@
   height: 58px; border-radius: 8px;
   background: linear-gradient(135deg, #E7B6A0, #D9A441 60%, #1E3A66);
 }
-.wb-mini-artikel i { display: block; height: 6px; border-radius: 3px; background: #E7DDF6; }
+.wb-mini-artikel i { display: block; height: 6px; border-radius: 3px; background: #CFE0F7; }
 .wb-mini-artikel i.kurz { width: 60%; }
 
 .wb-handy-mini {

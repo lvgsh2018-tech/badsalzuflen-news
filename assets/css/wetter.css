@@ -55,8 +55,8 @@
 .wetter-tage li > span:first-child { color: var(--color-lilac); }
 .wetter-tage svg { width: 18px; height: 18px; }
 .wetter-tage b { font-weight: 600; }
-:root[data-theme="dark"] .tile.wetter-kachel { background: #2A2438; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tile.wetter-kachel { background: #2A2438; } }
+:root[data-theme="dark"] .tile.wetter-kachel { background: #22385F; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tile.wetter-kachel { background: #22385F; } }
 @media (max-width: 600px) {
   .wetter-quelle { top: 16px; right: 14px; }
   .wetter-jetzt { margin-top: 32px; }
