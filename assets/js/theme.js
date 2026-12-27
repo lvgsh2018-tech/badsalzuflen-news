@@ -13,6 +13,10 @@
   // Seit der dunkelblauen Fassung gibt es nur noch eine Ansicht, unabhängig vom Gerät.
   var fest = true;
 
+  // Winterwald mit Schneefall (assets/css/winter.css): endet nach dem 28.02.2027 von selbst.
+  var seite = location.pathname.split('/').pop().replace(/\.html$/, ''), jetzt = new Date();
+  if (jetzt < new Date(2027, 2, 1) && !root.classList.contains('weihnachten') && /^(index)?$|^(termine|werbung|angebot|team|kontakt)$/.test(seite)) root.classList.add('mit-schnee');
+
   function gewaehlt() {
     if (fest) return 'dark';
     try { var w = localStorage.getItem(SCHLUESSEL); return w === 'light' || w === 'dark' ? w : null; }

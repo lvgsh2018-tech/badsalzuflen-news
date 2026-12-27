@@ -1,0 +1,21 @@
+/* Winterwald mit Schneefall in der dunkelblauen Fassung (Entwurf 2026-12-27), Aufbau aus der Weihnachtsfassung, ohne Lichterkette.
+   Die Klasse mit-schnee setzt theme.js, dort steht auch das Enddatum. */
+html.mit-schnee body, html.mit-schnee body.verlauf { position:relative; isolation:isolate; background:linear-gradient(180deg,#25467A 0,#1A3159 405px,#14233F 900px) no-repeat,#14233F; }
+html.mit-schnee .newsboard-wrap, html.mit-schnee .section-alt { background:none !important; }
+html.mit-schnee body::before { content:""; position:fixed; inset:-460px 0 0; z-index:-1; pointer-events:none; opacity:.42;
+  background-image:radial-gradient(circle,rgba(255,255,255,.9) 1.2px,transparent 1.6px),radial-gradient(circle,rgba(255,255,255,.55) 2px,transparent 2.6px),radial-gradient(circle,rgba(255,255,255,.3) 3px,transparent 4px);
+  background-size:92px 115px,184px 153.33px,276px 230px; background-position:10px 20px,60px 80px,130px 40px; }
+@media (prefers-reduced-motion:no-preference) {
+  html.mit-schnee body::before { animation:schnee 46s linear infinite; }
+  @keyframes schnee { to { transform:translateY(460px); } }
+}
+/* Verschneiter Wald, der Schnee geht in die Fußzeile über */
+html.mit-schnee main, html.mit-schnee main > *:last-child { border-bottom:0; }
+html.mit-schnee .site-footer { padding:0 0 34px; border:0; background:linear-gradient(#EDEFF3,#EDEFF3) 0 229px / 100% 100% no-repeat; }
+html.mit-schnee .site-footer::before { content:""; display:block; height:230px; margin:0 0 14px; background:url(../img/winterwald-blau.svg) bottom center / 1600px 230px repeat-x; }
+html.mit-schnee .site-footer .footer-links a, html.mit-schnee .site-footer .footer-note, html.mit-schnee .site-footer p { color:#1E3A66 !important; }
+html.mit-schnee .site-footer .footer-links a:hover { text-decoration:underline; text-underline-offset:4px; }
+@media (max-width:840px) {
+  html.mit-schnee .site-footer { background-position:0 149px; }
+  html.mit-schnee .site-footer::before { height:150px; background-size:1043px 150px; }
+}
