@@ -25,6 +25,20 @@
     return out;
   };
 
+  /* Einzelne Aufrufe zusammenzählen – gleiche Form wie aufrufe_statistik() im Speicher. */
+  function zaehlen(views) {
+    var r = { gesamt: views.length, woche: 0, erster: null, tage: {}, artikel: {} }, lim = Date.now() - 7 * 864e5, erster = Infinity;
+    views.forEach(function (v) {
+      var d = new Date(v.created_at), t = d.getTime(), k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      if (t >= lim) r.woche++;
+      if (t < erster) erster = t;
+      r.tage[k] = (r.tage[k] || 0) + 1;
+      if (v.article_id) r.artikel[v.article_id] = (r.artikel[v.article_id] || 0) + 1;
+    });
+    if (views.length) r.erster = new Date(erster).toISOString();
+    return r;
+  }
+
   /* Bild vor dem Hochladen verkleinern (spart Platz und Ladezeit). */
   BSN.prepareImage = function (file) {
     return new Promise(function (resolve, reject) {
@@ -129,7 +143,7 @@
     };
     BSN.addView = function (id) { var v = read(KV, []); v.push({ article_id: id, created_at: new Date().toISOString() }); try { write(KV, v); } catch (e) {} return Promise.resolve(); };
     BSN.addBlaulichtView = function (id) { var v = read(KV, []); v.push({ article_id: null, blaulicht_id: id, created_at: new Date().toISOString() }); try { write(KV, v); } catch (e) {} return Promise.resolve(); };
-    BSN.getViews = function () { return Promise.resolve(read(KV, [])); };
+    BSN.aufrufe = function () { return Promise.resolve(zaehlen(read(KV, []))); };
 
 
     /* Termine (Demo) */
@@ -266,8 +280,9 @@
       return c.from('articles').select('*').eq('status', 'published').order('published_at', { ascending: false }).limit(200);
     }).then(ok);
   };
+  /* Liste im Redaktionsbereich: ohne die Artikeltexte, die holt der Editor einzeln über getById. */
   BSN.listAll = function () {
-    return client().then(function (c) { return c.from('articles').select('*').order('created_at', { ascending: false }); }).then(ok);
+    return client().then(function (c) { return c.from('articles').select('id,slug,title,category,status,anzeige,published_at,created_at').order('created_at', { ascending: false }); }).then(ok);
   };
   BSN.getArticle = function (slug) {
     return client().then(function (c) { return c.from('articles').select('*').eq('slug', slug).maybeSingle(); }).then(ok);
@@ -311,8 +326,14 @@
   BSN.addBlaulichtView = function (id) {
     return client().then(function (c) { return c.from('views').insert({ blaulicht_id: id }); }).catch(function () {});
   };
+  /* Aufrufe fertig zusammengezählt (supabase/aufrufe-statistik.sql).
+     Fehlt die Abfrage im Speicher, wird wie früher einzeln geholt und hier gezählt. */
+  BSN.aufrufe = function () {
+    return client().then(function (c) { return c.rpc('aufrufe_statistik'); }).then(ok)
+      .catch(function () { return alleAufrufe().then(zaehlen); });
+  };
   /* Supabase liefert pro Abfrage höchstens 1000 Zeilen – deshalb seitenweise holen. */
-  BSN.getViews = function () {
+  function alleAufrufe() {
     var size = 1000, all = [];
     return client().then(function (c) {
       function page(from) {
@@ -323,7 +344,7 @@
       }
       return page(0);
     });
-  };
+  }
 
   BSN.listEvents = function () {
     return client().then(function (c) { return c.from('events').select('*').order('starts_on').order('starts_at'); }).then(ok);

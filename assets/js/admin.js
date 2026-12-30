@@ -1,7 +1,10 @@
 /* Redaktionsbereich: Übersicht, Beitragsliste, Editor. */
 (function () {
   var R = window.BSNR, esc = R.esc, view = document.getElementById('view');
-  var articles = [], views = [], pushN = null, dirty = false;
+  var articles = null, zahlen = null, zahlenStand = 0, zahlenLaden = false, pushN = null, dirty = false;
+  /* aktiv: gerade offener Bereich. lauf zählt bei jedem Wechsel hoch – kommt eine Antwort erst danach an,
+     darf sie die neue Seite nicht mehr überschreiben. */
+  var aktiv = '', lauf = 0;
   /* Rolle: 'chef' darf alles, 'redaktion' alles außer Werbung (siehe supabase/rollen.sql). */
   var rolle = 'chef', NUR_CHEF = ['werbung', 'anzeige'];
   function darf(bereich) { return rolle === 'chef' || (rolle === 'redaktion' && NUR_CHEF.indexOf(bereich) < 0); }
@@ -43,21 +46,46 @@
       });
     });
   }
-  function views7(id) {
-    var lim = Date.now() - 7 * 864e5;
-    return views.filter(function (v) { return (!id || v.article_id === id) && new Date(v.created_at).getTime() >= lim; }).length;
-  }
   /* Durchschnitt pro Monat: alle Aufrufe geteilt durch die Monate seit dem ersten gezählten Aufruf (mindestens ein Monat). */
   function viewsPerMonth() {
-    if (!views.length) return 0;
-    var first = views.reduce(function (m, v) { var t = new Date(v.created_at).getTime(); return t < m ? t : m; }, Date.now());
-    return Math.round(views.length / Math.max(1, (Date.now() - first) / (30.44 * 864e5)));
+    if (!zahlen.erster) return 0;
+    return Math.round(zahlen.gesamt / Math.max(1, (Date.now() - new Date(zahlen.erster).getTime()) / (30.44 * 864e5)));
   }
-  function viewsOf(id) { return views.filter(function (v) { return v.article_id === id; }).length; }
+  /* Solange die Aufrufe noch laden, steht dort „…“ */
+  function viewsOf(id) { return zahlen ? zahlen.artikel[id] || 0 : '…'; }
   function title(a) { return a.title || 'Ohne Titel'; }
-  function load() {
-    return Promise.all([BSN.listAll(), BSN.getViews().catch(function () { return []; }), BSN.pushCount().catch(function () { return null; })])
-      .then(function (r) { articles = r[0]; views = r[1]; pushN = r[2]; });
+
+  /* Übersicht und Beitragsliste: Bekanntes sofort zeigen, im Hintergrund auffrischen.
+     Die Aufrufe laden getrennt, damit die Liste nie auf sie wartet. */
+  function laden() {
+    var nr = ++lauf;
+    BSN.listAll().then(function (l) {
+      if (nr !== lauf) return;
+      var neu = JSON.stringify(l) !== JSON.stringify(articles);
+      articles = l; if (neu) zeichnen();
+    }).catch(function (x) { if (nr === lauf && !articles) view.innerHTML = '<h1>Das hat nicht geklappt</h1><p>' + esc(x.message) + '</p>'; });
+    if (!zahlenLaden && (!zahlen || Date.now() - zahlenStand > 60000)) {
+      zahlenLaden = true;
+      BSN.aufrufe().then(function (z) {
+        zahlen = z; zahlenStand = Date.now();
+        if (aktiv === 'uebersicht') zeichnen();
+        // In der Liste nur die Zahlen tauschen, damit nichts unter dem Mauszeiger springt.
+        if (aktiv === 'beitraege') view.querySelectorAll('[data-n]').forEach(function (td) { td.textContent = viewsOf(td.dataset.n); });
+      }).catch(function () {}).then(function () { zahlenLaden = false; });
+    }
+    if (aktiv === 'uebersicht') BSN.pushCount().then(function (n) {
+      if (n !== pushN) { pushN = n; if (aktiv === 'uebersicht') zeichnen(); }
+    }).catch(function () {});
+  }
+  function zeichnen() {
+    if (!articles) return;
+    if (aktiv === 'beitraege') pageList(); else if (aktiv === 'uebersicht') pageOverview();
+  }
+  /* Gespeicherten Beitrag gleich in die bekannte Liste übernehmen */
+  function merken(s) {
+    if (!articles) return;
+    var i = articles.findIndex(function (x) { return x.id === s.id; });
+    if (i < 0) articles.unshift(s); else articles[i] = s;
   }
 
   /* ---------- Übersicht ---------- */
@@ -65,18 +93,17 @@
     var pub = articles.filter(function (a) { return a.status === 'published'; });
     var days = [], max = 1, i;
     for (i = 13; i >= 0; i--) { var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i); days.push({ d: d, n: 0 }); }
-    views.forEach(function (v) {
-      var t = new Date(v.created_at); t.setHours(0, 0, 0, 0);
-      days.forEach(function (x) { if (x.d.getTime() === t.getTime()) x.n++; });
+    if (zahlen) days.forEach(function (x) {
+      x.n = zahlen.tage[x.d.getFullYear() + '-' + String(x.d.getMonth() + 1).padStart(2, '0') + '-' + String(x.d.getDate()).padStart(2, '0')] || 0;
     });
     days.forEach(function (x) { if (x.n > max) max = x.n; });
     var top = pub.slice().sort(function (x, y) { return new Date(y.published_at || y.created_at) - new Date(x.published_at || x.created_at); }).slice(0, 5).map(function (a) { return { a: a, n: viewsOf(a.id) }; });
     view.innerHTML = '<h1>Übersicht</h1>' +
       '<div class="stat-grid">' +
-      '<div class="stat"><strong>' + views.length + '</strong><span>Aufrufe insgesamt</span></div>' +
-      '<div class="stat"><strong>' + views7() + '</strong><span>Aufrufe letzte 7 Tage</span></div>' +
+      '<div class="stat"><strong>' + (zahlen ? zahlen.gesamt : '…') + '</strong><span>Aufrufe insgesamt</span></div>' +
+      '<div class="stat"><strong>' + (zahlen ? zahlen.woche : '…') + '</strong><span>Aufrufe letzte 7 Tage</span></div>' +
       '<div class="stat"><strong>' + pub.length + '</strong><span>Veröffentlichte Beiträge</span></div>' +
-      '<div class="stat"><strong>' + viewsPerMonth().toLocaleString('de-DE') + '</strong><span>Ø Aufrufe pro Monat</span></div></div>' +
+      '<div class="stat"><strong>' + (zahlen ? viewsPerMonth().toLocaleString('de-DE') : '…') + '</strong><span>Ø Aufrufe pro Monat</span></div></div>' +
       (pushN !== null && BSN.live ? '<p class="push-note">' + pushN + (pushN === 1 ? ' Person hat' : ' Personen haben') + ' Mitteilungen bei neuen Beiträgen eingeschaltet.</p>' : '') +
       '<div class="panel-cols"><section class="panel"><h2>Aufrufe pro Tag (14 Tage)</h2>' +
       '<div class="bars" role="img" aria-label="Balkendiagramm der Aufrufe pro Tag, insgesamt ' + days.reduce(function (s, x) { return s + x.n; }, 0) + ' in 14 Tagen">' +
@@ -101,7 +128,7 @@
         rows.map(function (a) {
           return '<tr><td class="t"><a href="#editor/' + esc(a.id) + '">' + esc(title(a)) + '</a>' + (a.anzeige ? ' <span class="ad-label">Anzeige</span>' : '') + '</td><td>' + esc(a.category) + '</td>' +
             '<td><span class="badge ' + (a.status === 'published' ? 'live' : 'draft') + '">' + (a.status === 'published' ? 'Veröffentlicht' : 'Entwurf') + '</span></td>' +
-            '<td>' + R.date(a.published_at || a.created_at) + '</td><td>' + viewsOf(a.id) + '</td>' +
+            '<td>' + R.date(a.published_at || a.created_at) + '</td><td data-n="' + esc(a.id) + '">' + viewsOf(a.id) + '</td>' +
             '<td><div class="row-actions"><a class="btn-ghost" href="#editor/' + esc(a.id) + '">Bearbeiten</a>' +
             '<a class="btn-ghost" href="' + R.url(a) + '" target="_blank" rel="noopener">Ansehen</a>' +
             (darf('beitraege') ? '<button class="btn-ghost del" type="button" data-del="' + esc(a.id) + '">Löschen</button>' : '') + '</div></td></tr>';
@@ -125,7 +152,11 @@
       var a = articles.filter(function (x) { return x.id === d.dataset.del; })[0];
       ask({ title: 'Beitrag löschen?', text: '„' + title(a) + '“ wird endgültig gelöscht. Das lässt sich nicht rückgängig machen.', yes: 'Endgültig löschen', danger: true }).then(function (ok) {
         if (!ok) return;
-        BSN.deleteArticle(a.id).then(load).then(function () { pageList(); toast('Beitrag gelöscht.'); }).catch(function (x) { toast(x.message, true); });
+        BSN.deleteArticle(a.id).then(function () {
+          articles = articles.filter(function (x) { return x.id !== a.id; });
+          zahlenStand = 0; toast('Beitrag gelöscht.');
+          if (aktiv === 'beitraege') { pageList(); laden(); }
+        }).catch(function (x) { toast(x.message, true); });
       });
     }
   });
@@ -133,7 +164,9 @@
   /* ---------- Blaulicht: einzelne Meldungen ausblenden ----------
      Die Meldungen kommen automatisch von Polizei und Feuerwehr; hier lässt sich nur umschalten, ob eine zu sehen ist. */
   function pageBlaulicht(focusId) {
+    var nr = lauf;
     return BSN.listBlaulicht(true).then(function (list) {
+      if (nr !== lauf || aktiv !== 'blaulicht') return;
       var off = list.filter(function (m) { return m.hidden; }).length;
       view.innerHTML = '<h1>Blaulicht</h1><p class="bl-hinweis">Die Meldungen kommen automatisch von der Polizei Lippe und der Feuerwehr Bad Salzuflen. Wird eine zurückgezogen, kannst du sie hier ausblenden – sie verschwindet dann von der Webseite.' +
         (off ? ' Ausgeblendet: ' + off + '.' : '') + '</p><div class="panel">' +
@@ -184,11 +217,12 @@
   /* ---------- Editor ---------- */
   var NEU = '__neues_thema';
   function pageEditor(id) {
-    var isNew = id === 'neu';
+    var isNew = id === 'neu', nr = lauf;
     Promise.all([
       isNew ? Promise.resolve({ title: '', teaser: '', body: '', category: BSN.categories[0], image_url: '', image_credit: '', status: 'draft', featured: false }) : BSN.getById(id),
-      BSN.listAll().catch(function () { return []; })
+      articles || BSN.listAll().catch(function () { return []; })
     ]).then(function (res) {
+      if (nr !== lauf) return;
       var a = res[0];
       if (!a) { view.innerHTML = '<h1>Beitrag nicht gefunden</h1><p><a href="#beitraege">Zurück zur Liste</a></p>'; return; }
       dirty = false;
@@ -437,10 +471,10 @@
         if (missing.length) { toast('Es fehlt noch ' + missing.join(' und ') + '.', true); return; }
         var btns = view.querySelectorAll('.editor-side .btn'); btns.forEach(function (b) { b.disabled = true; });
         BSN.saveArticle(rec).then(function (saved) {
-          dirty = false; toast(msg);
+          dirty = false; toast(msg); merken(saved);
           var first = status === 'published' && !live && !saved.notified_at;
           // Beim ersten Veröffentlichen gleich Story und Beitrag mit Titelbild und Überschrift zeigen.
-          return (first ? notify(saved) : Promise.resolve()).then(load).then(function () { location.hash = first ? '#teilen/' + saved.id : '#beitraege'; });
+          return (first ? notify(saved) : Promise.resolve()).then(function () { location.hash = first ? '#teilen/' + saved.id : '#beitraege'; });
         }).catch(function (x) { toast(x.message, true); btns.forEach(function (b) { b.disabled = false; }); });
       }
       var nb = document.getElementById('bNotify');
@@ -458,21 +492,23 @@
         if (!st.image_url) toast('Noch kein Titelbild – die Bilder bekommen dann keinen Hintergrund.', true);
         this.disabled = true;
         var k = this;
-        BSN.saveArticle(rec).then(function (s) { dirty = false; location.hash = '#teilen/' + s.id; })
+        BSN.saveArticle(rec).then(function (s) { dirty = false; merken(s); location.hash = '#teilen/' + s.id; })
           .catch(function (x) { toast(x.message, true); k.disabled = false; });
       });
       document.getElementById('bPrev').addEventListener('click', function () {
         var rec = collect(st.status);
         var open = function (s) { window.open('artikel.html?s=' + encodeURIComponent(s.slug), '_blank'); };
         if (!rec.title) { toast('Gib zuerst eine Überschrift ein.', true); return; }
-        BSN.saveArticle(rec).then(function (s) { dirty = false; open(s); toast('Zwischengespeichert.'); });
+        BSN.saveArticle(rec).then(function (s) { dirty = false; merken(s); open(s); toast('Zwischengespeichert.'); });
       });
     });
   }
 
   /* ---------- Termine ---------- */
   function pageEvents() {
-    BSN.listEvents().then(function (list) {
+    var nr = lauf;
+    return BSN.listEvents().then(function (list) {
+      if (nr !== lauf || aktiv !== 'termine') return;
       var today = R.todayIso(), up = list.filter(function (e) { return e.starts_on >= today; }), past = list.filter(function (e) { return e.starts_on < today; }).reverse();
       function rows(a) {
         return a.map(function (e) {
@@ -540,7 +576,9 @@
     });
   }
   function pageEvent(id) {
+    var nr = lauf;
     (id === 'neu' ? Promise.resolve({ title: '', starts_on: '', starts_at: '', location: '', description: '', link: '' }) : BSN.getEvent(id)).then(function (e) {
+      if (nr !== lauf) return;
       if (!e) { view.innerHTML = '<h1>Termin nicht gefunden</h1><p><a href="#termine">Zurück zur Liste</a></p>'; return; }
       dirty = false;
       view.innerHTML = '<h1>' + (id === 'neu' ? 'Neuer Termin' : 'Termin bearbeiten') + '</h1><form class="panel" id="evForm" style="max-width:640px" novalidate>' +
@@ -578,7 +616,8 @@
 
   /* ---------- Weiche ---------- */
   function route() {
-    var h = location.hash.replace('#', '') || 'uebersicht', p = h.split('/');
+    var h = location.hash.replace('#', '') || 'uebersicht', p = h.split('/'), nr = ++lauf;
+    aktiv = p[0];
     document.querySelectorAll('[data-tab]').forEach(function (a) {
       if (a.dataset.tab === (p[0] === 'termin' ? 'termine' : p[0] === 'anzeige' ? 'werbung' : p[0] === 'editor' || p[0] === 'teilen' ? 'beitraege' : p[0])) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
@@ -593,11 +632,13 @@
     if (p[0] === 'termin') return pageEvent(p[1] || 'neu');
     if (p[0] === 'generator') return window.BSNGenerator.zeigen(view, p[1], toast);
     if (p[0] === 'teilen') return BSN.getById(p[1]).then(function (a) {
+      if (nr !== lauf) return;
       if (!a) { view.innerHTML = '<h1>Beitrag nicht gefunden</h1><p><a href="#beitraege">Zurück zur Liste</a></p>'; return; }
       window.BSNGenerator.paket(view, toast, a);
     }).catch(function (x) { view.innerHTML = '<h1>Das hat nicht geklappt</h1><p>' + esc(x.message) + '</p>'; });
-    load().then(function () { p[0] === 'beitraege' ? pageList() : pageOverview(); })
-      .catch(function (x) { view.innerHTML = '<h1>Das hat nicht geklappt</h1><p>' + esc(x.message) + '</p>'; });
+    if (aktiv !== 'beitraege') aktiv = 'uebersicht';
+    if (articles) zeichnen(); else view.innerHTML = '<h1>' + (aktiv === 'beitraege' ? 'Beiträge' : 'Übersicht') + '</h1><p class="empty">Wird geladen …</p>';
+    laden();
   }
   var prev = location.hash;
   window.addEventListener('hashchange', function () {
