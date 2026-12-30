@@ -171,6 +171,20 @@ def date_de(iso):
     return '%d. %s %d' % (d.day, MONATE[d.month - 1], d.year)
 
 
+def datetime_de(iso):
+    d = when(iso).astimezone(BERLIN)
+    return '%s, %02d:%02d Uhr' % (date_de(iso), d.hour, d.minute)
+
+
+REDAKTION = 'Redaktion Bad Salzuflen News'
+
+
+def verfasser_zeile(a):
+    """Gleiche Regel wie R.verfasserZeile in assets/js/render.js: ohne Angabe gilt die Redaktion."""
+    v = a.get('verfasser') or REDAKTION
+    return '<p class="article-autor">%s<strong>%s</strong></p>' % ('Von der ' if v == REDAKTION else 'Von ', esc(v))
+
+
 # ---------- Beitragstext absichern: gleiche Regeln wie R.sanitize in assets/js/render.js ----------
 ALLOWED = {'p', 'h2', 'h3', 'strong', 'em', 'ul', 'ol', 'li', 'blockquote', 'a', 'br', 'figure', 'figcaption', 'img'}
 RENAME = {'b': 'strong', 'i': 'em', 'h1': 'h2', 'h4': 'h3', 'h5': 'h3', 'h6': 'h3', 'div': 'p'}
@@ -287,7 +301,9 @@ def article_page(tpl, a, base):
         'image': [image], 'datePublished': when(a['published_at']).isoformat(),
         'dateModified': when(a.get('updated_at') or a['published_at']).isoformat(),
         'articleSection': a.get('category') or '', 'inLanguage': 'de', 'mainEntityOfPage': url,
-        'author': {'@type': 'Organization', 'name': NAME, 'url': SITE},
+        'author': ({'@type': 'Organization', 'name': NAME, 'url': SITE}
+                   if (a.get('verfasser') or REDAKTION) == REDAKTION
+                   else {'@type': 'Person', 'name': a['verfasser'], 'url': SITE + 'team.html'}),
         'publisher': {'@type': 'Organization', 'name': NAME, 'url': SITE,
                       'logo': {'@type': 'ImageObject', 'url': SITE + 'assets/img/icon-512.png'}},
     }
@@ -308,7 +324,10 @@ def article_page(tpl, a, base):
         ('<p class="ad-kennung"><span class="ad-label">Anzeige</span> Dieser Beitrag ist eine bezahlte Anzeige.</p>'
          if a.get('anzeige') else '') +
         '<span class="tag tag-dark">%s</span><h1>%s</h1>' % (esc(a.get('category')), esc(title)) +
-        '<p class="article-meta">%s · %d Min. Lesezeit</p>' % (date_de(a['published_at']), read_minutes(a.get('body'))) +
+        verfasser_zeile(a) +
+        '<p class="article-meta">Veröffentlicht am <time datetime="%s">%s</time><span class="meta-punkt"> · </span>'
+        '<span class="meta-lesezeit">%d Min. Lesezeit</span></p>' % (
+            esc(a['published_at']), datetime_de(a['published_at']), read_minutes(a.get('body'))) +
         (oben or ('<figure><img src="%s" alt="">%s</figure>' % (
             esc(eigen(a['image_url'], base)),
             '<figcaption>%s</figcaption>' % esc(a['image_credit']) if a.get('image_credit') else '')

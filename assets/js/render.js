@@ -67,6 +67,21 @@
     if (!iso) return '';
     return new Date(iso).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
   };
+  /* Datum mit genauer Uhrzeit, immer nach deutscher Zeit: „30. Dezember 2026, 14:05 Uhr“ */
+  R.dateTime = function (iso) {
+    if (!iso) return '';
+    var d = new Date(iso), z = 'Europe/Berlin';
+    return d.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: z }) + ', ' +
+      d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: z }) + ' Uhr';
+  };
+  /* Wer hat den Beitrag verfasst? Beiträge ohne Angabe (vor 2026-12-30) laufen unter der Redaktion.
+     Gleiche Regel in werkzeug/seiten_bauen.py (verfasser_zeile). */
+  R.REDAKTION = 'Redaktion Bad Salzuflen News';
+  R.VERFASSER = ['Lennart Schleef', R.REDAKTION, 'Leonard Lefhalm'];
+  R.verfasserZeile = function (a) {
+    var v = a.verfasser || R.REDAKTION;
+    return '<p class="article-autor">' + (v === R.REDAKTION ? 'Von der ' : 'Von ') + '<strong>' + R.esc(v) + '</strong></p>';
+  };
   R.readMinutes = function (html) {
     var words = (html || '').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
     return Math.max(1, Math.round(words / 200));

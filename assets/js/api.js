@@ -283,6 +283,8 @@
     };
     /* „Anzeige“ nur mitschicken, wenn es den Schalter im Speicher schon gibt (supabase/werbung.sql) */
     if (a.anzeige || a._hatAnzeige) row.anzeige = !!a.anzeige;
+    /* Verfasser (supabase/verfasser.sql) */
+    if (a.verfasser || a._hatVerfasser) row.verfasser = a.verfasser || '';
     if (a.status === 'published') row.published_at = a.published_at || now; else row.published_at = null;
     return client().then(function (c) {
       if (a.id) return c.from('articles').update(row).eq('id', a.id).select().single();

@@ -194,6 +194,8 @@
       dirty = false;
       var cats = BSN.themen(res[1].concat([a]));
       var live = a.status === 'published';
+      // Schon veröffentlichte Beiträge ohne Angabe laufen unter der Redaktion; bei neuen muss bewusst gewählt werden.
+      var verf = a.verfasser || (live ? R.REDAKTION : '');
       view.innerHTML = '<div class="editor-grid"><div>' +
         (isNew ? '<details class="panel artikel-import" id="aiBox"><summary>Fertigen Artikel einfügen</summary>' +
           '<label class="field"><span>Den fertigen Artikel-Block hier hineinkopieren</span>' +
@@ -224,12 +226,15 @@
         '<div class="credit-vorschlaege" role="group" aria-label="Bildnachweis-Vorschläge">' + CREDITS.map(function (c) { return '<button type="button" class="chip" data-credit="' + esc(c) + '"' + (c === a.image_credit ? ' aria-pressed="true"' : '') + '>' + esc(c.replace(/^Foto: /, '')) + '</button>'; }).join('') + '</div></div>' +
         '<div class="panel"><h2 class="side-h">Für Instagram</h2><p class="gen-hilfe">Story und Beitrag mit Titelbild und Überschrift – fertig zum Herunterladen.</p>' +
         '<button class="btn btn-primary gen-breit" type="button" id="bInsta">Story und Beitrag erstellen</button></div>' +
+        '<div class="panel"><label class="field" style="margin-top:0"><span>Verfasst von</span><select id="fVerf">' +
+        (verf ? '' : '<option value="">Bitte auswählen …</option>') +
+        R.VERFASSER.concat(verf && R.VERFASSER.indexOf(verf) < 0 ? [verf] : []).map(function (v) { return '<option' + (v === verf ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join('') + '</select></label></div>' +
         '<div class="panel"><label class="field" style="margin-top:0"><span>Thema</span><select id="fCat">' + cats.map(function (c) { return '<option' + (c === a.category ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '<option value="' + NEU + '">+ Neues Thema …</option></select></label>' +
         '<div class="thema-neu" id="catNeuBox" hidden><label class="field"><span>Name des neuen Themas</span><input id="fCatNeu" maxlength="40" placeholder="z. B. Sport"></label>' +
         '<div class="side-row"><button class="btn btn-secondary btn-sm" type="button" id="catNeuOk">Hinzufügen</button><button class="btn-ghost" type="button" id="catNeuNein">Abbrechen</button></div></div>' +
         '<label class="check"><input type="checkbox" id="fFeat"' + (a.featured ? ' checked' : '') + '><span>Als große Kachel oben auf der Startseite zeigen</span></label>' +
         '<label class="check"' + (rolle === 'chef' ? '' : ' hidden') + '><input type="checkbox" id="fAnz"' + (a.anzeige ? ' checked' : '') + '><span>Bezahlte Anzeige (der Beitrag wird überall als „Anzeige“ gekennzeichnet)</span></label></div>' +
-        '<div class="panel stack"><div class="save-state" id="state">' + (live ? 'Veröffentlicht am ' + R.date(a.published_at) : 'Entwurf — noch nicht sichtbar') + '</div>' +
+        '<div class="panel stack"><div class="save-state" id="state">' + (live ? 'Veröffentlicht am ' + R.dateTime(a.published_at) : 'Entwurf — noch nicht sichtbar') + '</div>' +
         (live
           ? '<button class="btn btn-primary" id="bSave" type="button">Änderungen speichern</button><button class="btn btn-secondary" id="bDraft" type="button">Zurück zum Entwurf</button>'
           : '<button class="btn btn-primary" id="bPub" type="button">Veröffentlichen</button><button class="btn btn-secondary" id="bSave" type="button">Als Entwurf speichern</button>') +
@@ -419,6 +424,7 @@
           body: R.sanitize(body.innerHTML), category: fCat.value === NEU ? catVorher : fCat.value, image_url: R.withFocus(st.image_url, st.focus),
           image_credit: document.getElementById('fCredit').value.trim(), featured: document.getElementById('fFeat').checked,
           anzeige: document.getElementById('fAnz').checked, _hatAnzeige: 'anzeige' in a,
+          verfasser: document.getElementById('fVerf').value, _hatVerfasser: 'verfasser' in a,
           status: status, published_at: st.published_at
         };
       }
@@ -427,6 +433,7 @@
         if (!rec.title) missing.push('eine Überschrift');
         if (status === 'published' && !rec.teaser) missing.push('eine Kurzfassung');
         if (status === 'published' && !rec.body.replace(/<[^>]+>/g, '').trim()) missing.push('einen Text');
+        if (status === 'published' && !rec.verfasser) missing.push('die Angabe, wer den Beitrag verfasst hat');
         if (missing.length) { toast('Es fehlt noch ' + missing.join(' und ') + '.', true); return; }
         var btns = view.querySelectorAll('.editor-side .btn'); btns.forEach(function (b) { b.disabled = true; });
         BSN.saveArticle(rec).then(function (saved) {

@@ -20,7 +20,8 @@
     var body = R.sanitize(a.body), oben = R.streckeOben(body, a.image_credit);
     return (a.anzeige ? '<p class="ad-kennung"><span class="ad-label">Anzeige</span> Dieser Beitrag ist eine bezahlte Anzeige.</p>' : '') +
       '<span class="tag tag-dark">' + R.esc(a.category) + '</span><h1>' + R.esc(a.title) + '</h1>' +
-      '<p class="article-meta">' + (a.published_at ? R.date(a.published_at) + ' · ' : '') + R.readMinutes(a.body) + ' Min. Lesezeit</p>' +
+      R.verfasserZeile(a) +
+      '<p class="article-meta">' + (a.published_at ? 'Veröffentlicht am <time datetime="' + R.esc(a.published_at) + '">' + R.dateTime(a.published_at) + '</time><span class="meta-punkt"> · </span>' : '') + '<span class="meta-lesezeit">' + R.readMinutes(a.body) + ' Min. Lesezeit</span></p>' +
       (oben ? oben.fig : a.image_url ? '<figure><img src="' + R.esc(a.image_url) + '" alt="">' + (a.image_credit ? '<figcaption>' + R.esc(a.image_credit) + '</figcaption>' : '') + '</figure>' : '') +
       (a.teaser ? '<p class="article-lede">' + R.esc(a.teaser) + '</p>' : '') +
       '<div class="article-body">' + (oben ? oben.body : body) + '</div>';
