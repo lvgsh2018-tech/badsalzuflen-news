@@ -274,6 +274,32 @@
   background: var(--wb-gold); color: var(--wb-ink);
 }
 
+/* Schaufenster: ein großes Fenster statt einzelner Kacheln */
+.wb-mini-fenster { padding: 12px; background: linear-gradient(180deg, #25467A, #14233F); }
+.wb-mini-gross {
+  position: relative;
+  height: 128px;
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 6px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: linear-gradient(150deg, #1E3A66, #2E4F85);
+  outline: 2px solid var(--wb-gold); outline-offset: 2px;
+}
+.wb-mini-gross strong { color: #FFFFFF; font-family: var(--font-head); font-size: 1.15rem; line-height: 1.1; }
+@media (max-width: 560px) { .wb-mini-gross strong { font-size: 0.9rem; } }
+.wb-mini-pfeile { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 5px; }
+.wb-mini-pfeile i {
+  width: 20px; height: 20px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(10, 18, 36, 0.55); color: #FFFFFF;
+  font-style: normal; font-size: 0.8rem; line-height: 1;
+}
+.wb-mini-beitrag {
+  width: auto; height: 178px;
+  border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(30, 58, 102, 0.25);
+}
+
 .wb-mini-artikel {
   width: 70%;
   margin-top: 46px;
