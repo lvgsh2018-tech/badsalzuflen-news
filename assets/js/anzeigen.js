@@ -71,7 +71,11 @@
     var share = document.querySelector('#article .share');
     if (!share || erledigt.artikel) return;
     erledigt.artikel = true;
-    alle(list, 'artikel').forEach(function (a) { share.before(beobachten(element(a))); });
+    var l = alle(list, 'artikel'); if (!l.length) return;
+    /* Bezahlte Anzeige geht vor: das eigene Werbeband im Artikel bleibt so lange weg */
+    var band = document.querySelector('.wb-teaser-beitrag');
+    if (band) band.hidden = true;
+    l.forEach(function (a) { share.before(beobachten(element(a))); });
   }
   function termine() {
     var ev = document.getElementById('events');
