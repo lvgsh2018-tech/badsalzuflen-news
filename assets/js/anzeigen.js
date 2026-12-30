@@ -1,6 +1,7 @@
 /* Werbepartner: zeigt die heute laufenden Anzeigen an ihren Plätzen und zählt, wie oft sie
    gesehen (mindestens zur Hälfte im Bild) und angeklickt werden. Gepflegt im Redaktionsbereich → Werbung.
-   Läuft nichts, bleibt die Seite genau wie ohne Werbung. Jede laufende Anzeige ist immer zu sehen (keine Obergrenze, kein Abwechseln). Neben Blaulicht-Meldungen steht nie Werbung.
+   Läuft nichts, bleibt die Seite genau wie ohne Werbung. Jede laufende Anzeige ist immer zu sehen (keine Obergrenze, kein Abwechseln);
+   nur im Schaufenster (schaufenster.js) ziehen die Anzeigen nacheinander durch. Neben Blaulicht-Meldungen steht nie Werbung.
    BSNAnzeigen.html() baut dieselben Anzeigen auch für die Vorschau im Redaktionsbereich. */
 (function () {
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -8,6 +9,7 @@
   var PLAETZE = {
     kachel_klein: 'Startseiten-Kachel klein',
     kachel_gross: 'Startseiten-Kachel groß',
+    schaufenster: 'Schaufenster auf der Startseite',
     artikel: 'Anzeige unter dem Artikel',
     termine: '„präsentiert von“ bei den Terminen',
     partner: 'Partnerleiste'
@@ -26,8 +28,8 @@
 
   /* Eine Anzeige als HTML. vorschau = im Redaktionsbereich (kein echter Link, wird nicht gezählt). */
   function html(a, vorschau) {
-    if (a.platz === 'kachel_klein' || a.platz === 'kachel_gross') {
-      return '<a ' + attrs(a, 'tile ad-tile ' + (a.platz === 'kachel_gross' ? 's6 ad-tile--gross' : 's3'), vorschau) + '>' +
+    if (a.platz === 'kachel_klein' || a.platz === 'kachel_gross' || a.platz === 'schaufenster') {
+      return '<a ' + attrs(a, 'tile ad-tile ' + (a.platz === 'kachel_klein' ? 's3' : 's6 ad-tile--gross'), vorschau) + '>' +
         (a.bild_url ? bild(a, '') : '<div class="ph ad-ph" aria-hidden="true"></div>') +
         '<div class="tile-body">' + LABEL + '<h3>' + esc(a.titel || a.firma) + '</h3>' +
         (a.text ? '<p>' + esc(a.text) + '</p>' : '') + '<span class="ad-cta">' + knopf(a, 'Mehr erfahren') + '</span></div></a>';
@@ -89,6 +91,15 @@
     f.before(s);
   }
 
+  /* Schaufenster: tritt auf der Startseite an die Stelle des Werbebands (assets/js/schaufenster.js) */
+  function schaufenster() {
+    var band = document.querySelector('#boardGrid') && document.querySelector('.wb-teaser-wrap');
+    var l = alle(list, 'schaufenster');
+    if (!band || !l.length || !window.BSNSchaufenster) return;
+    var w = window.BSNSchaufenster(l, band);
+    if (w) w.querySelectorAll('[data-anzeige]').forEach(beobachten);
+  }
+
   /* ---------- Zählen ---------- */
   var zaehlen = true, gesehen = {};
   var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
@@ -116,7 +127,7 @@
     Promise.all([BSN.aktiveAnzeigen(), BSN.getUser().catch(function () { return null; })]).then(function (r) {
       list = r[0] || []; zaehlen = !r[1]; // die eigene Redaktion zählt nicht mit
       if (!list.length) return;
-      partner(); setzen();
+      partner(); schaufenster(); setzen();
       var main = document.querySelector('main');
       if (main) new MutationObserver(setzen).observe(main, { childList: true, subtree: true });
     });

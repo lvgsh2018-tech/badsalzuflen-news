@@ -75,6 +75,9 @@
     var featured = top;
     var rest = articles.concat(bls).filter(function (a) { return a !== top; })
       .sort(function (a, b) { return time(b) - time(a); }).slice(0, BOARD - 1);
+    /* Läuft Werbung im Schaufenster direkt darunter, rückt eine Blaulicht-Kachel aus der unteren Reihe nach oben */
+    var blPos = rest.findIndex(istBl);
+    if (blPos > 3 && (ads || []).some(function (a) { return a.platz === 'schaufenster'; })) rest.unshift(rest.splice(blPos, 1)[0]);
     var tileAds = (ads || []).filter(function (a) { return /^kachel/.test(a.platz); });
     if (tileAds.length && window.BSNAnzeigen && rest.length >= 4) {
       grid.innerHTML = boardMitAnzeigen(featured, rest, articles, tileAds);

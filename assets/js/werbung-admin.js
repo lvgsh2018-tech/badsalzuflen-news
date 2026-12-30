@@ -9,6 +9,7 @@
   var WO = {
     kachel_klein: 'Quadratische Kachel zwischen den Beiträgen auf der Startseite. Jede weitere Anzeige bekommt einen eigenen Platz, die Kacheltafel wird dann länger.',
     kachel_gross: 'Breite Kachel (doppelt so groß) auf der Kacheltafel der Startseite. Jede weitere Anzeige bekommt einen eigenen Platz.',
+    schaufenster: 'Großes Fenster unter den Kacheln der Startseite, so groß wie das Band zum Werbepartnerprogramm. Alle Anzeigen ziehen nacheinander durch, alle 5 Sekunden die nächste. Empfohlen sind höchstens 8 gleichzeitig.',
     artikel: 'Unter jedem Beitrag, direkt über „Beitrag teilen“. Mehrere Anzeigen stehen untereinander. Nie bei Blaulicht-Meldungen.',
     termine: 'Oben im Reiter „Termine“: „Termine präsentiert von …“. Mehrere Anzeigen stehen untereinander.',
     partner: 'Leiste „Unsere Partner aus Bad Salzuflen“ unten auf Startseite, Beiträgen und Terminen.'
@@ -190,7 +191,7 @@
       return anzeigen.filter(function (x) { return x.id !== r.id && x.platz === r.platz && !x.pausiert && r.start_am && r.ende_am && ueberschneidet(x, r) && stand(x) !== 'abgelaufen'; });
     }
     function malen() {
-      var r = sammeln(), p = r.platz, art = /^kachel/.test(p) ? 'kachel' : p;
+      var r = sammeln(), p = r.platz, art = /^(kachel|schaufenster)/.test(p) ? 'kachel' : p;
       view.querySelectorAll('[data-nur]').forEach(function (el) { el.hidden = el.dataset.nur.split(' ').indexOf(art) < 0; });
       $('wWo').textContent = WO[p];
       $('wTitelLabel').textContent = p === 'termine' ? 'Zusatzzeile unter dem Namen (kann leer bleiben)' : 'Überschrift';
@@ -203,7 +204,8 @@
       // Info, wer im selben Zeitraum auf diesem Platz noch läuft (alle sind gleichzeitig zu sehen)
       var o = andere(r), h = $('wHinweis');
       h.hidden = !o.length;
-      if (o.length) h.textContent = 'Im selben Zeitraum läuft hier auch: ' + o.map(function (x) { return x.firma + ' (' + zeitraum(x) + ')'; }).join(', ') + '. Alle Anzeigen sind gleichzeitig zu sehen.';
+      if (o.length) h.textContent = 'Im selben Zeitraum läuft hier auch: ' + o.map(function (x) { return x.firma + ' (' + zeitraum(x) + ')'; }).join(', ') + '. ' + (p !== 'schaufenster' ? 'Alle Anzeigen sind gleichzeitig zu sehen.' :
+        'Die Anzeigen wechseln sich ab.' + (o.length >= 8 ? ' Mit dieser sind es ' + (o.length + 1) + ' in diesem Zeitraum, empfohlen sind höchstens 8.' : ''));
     }
     malen();
     var form = $('waForm');
@@ -227,7 +229,7 @@
     $('wSave').addEventListener('click', function () {
       var r = sammeln(), err = $('wErr'), m = [];
       if (!r.firma) m.push('der Name der Firma');
-      if (/^kachel|artikel/.test(r.platz) && !r.titel) m.push('eine Überschrift');
+      if (/^(kachel|artikel|schaufenster)/.test(r.platz) && !r.titel) m.push('eine Überschrift');
       if (!r.link) m.push('der Link');
       if (!r.start_am || !r.ende_am) m.push('der Zeitraum');
       if (m.length) { err.textContent = 'Es fehlt noch ' + m.join(', ').replace(/, ([^,]*)$/, ' und $1') + '.'; err.hidden = false; return; }
@@ -242,7 +244,7 @@
             var s = stand(Object.assign({}, r));
             toast(s === 'laeuft' ? 'Gespeichert. Die Anzeige ist jetzt auf der Webseite.' : s === 'geplant' ? 'Gespeichert. Die Anzeige erscheint am ' + de(r.start_am) + '.' : 'Gespeichert.');
             location.hash = '#werbung';
-          }).catch(function (x) { b.disabled = false; err.textContent = x.message; err.hidden = false; });
+          }).catch(function (x) { b.disabled = false; err.textContent = /platz_check/.test(x.message) ? 'Der Speicher kennt diesen Platz noch nicht. Einmal in Supabase supabase/schaufenster.sql ausführen.' : x.message; err.hidden = false; });
         });
     });
   }
