@@ -5,6 +5,8 @@ Kopiert die Seite und legt zusätzlich an, was Suchmaschinen und Link-Vorschauen
   beitrag/<slug>.html  eine feste Seite pro veröffentlichtem Beitrag (Vorlage: artikel.html)
   blaulicht/<nr>.html  eine feste Seite pro Blaulicht-Meldung (Vorlage: blaulicht.html)
   beitrag/liste.js     welche Beiträge und Meldungen eine feste Seite haben
+  index.html           die neuesten Beiträge stehen schon fertig unter „Alle Nachrichten“ (seit 2026-12-30)
+  blaulicht.html       die neuesten Meldungen stehen schon fertig in der Liste (seit 2026-12-30)
   sitemap.xml          Inhaltsverzeichnis für Suchmaschinen
   stand.txt            Prüfsumme; daran erkennt der Zeitplan, ob neu veröffentlicht werden muss
   bilder/<name>        Kopie jedes Bildes aus dem Supabase-Speicher „bilder“, bilder/klein/<name> verkleinert
@@ -410,6 +412,65 @@ def blaulicht_page(tpl, m, base):
     return page
 
 
+# ---------- Feste Links zu den neuesten Beiträgen (seit 2026-12-30) ----------
+# Suchmaschinen finden Neues schneller, wenn die Links schon in der Seite stehen und nicht erst nachgeladen werden.
+# Die Karten sehen genauso aus wie R.card (render.js) bzw. item() (blaulicht.js); die Skripte zeichnen sie danach frisch.
+KARTEN_START = 9      # wie PAGE in home.js
+KARTEN_WEITERE = 3
+MELDUNGEN_LISTE = 30
+VERLAUF = [('#1E3A66', '#4A66B0'), ('#3A3F86', '#8A78C8'), ('#1E5A78', '#5FA3B8'),
+           ('#5A3F86', '#B48AC8'), ('#2C4A7A', '#D9A441'), ('#284B63', '#7BA3A8')]  # wie PH in render.js
+
+
+def karte(a, base):
+    img, cat = a.get('image_url') or '', a.get('category') or ''
+    if img:
+        m = re.search(r'#fp=(\d{1,3}(?:\.\d+)?),(\d{1,3}(?:\.\d+)?)$', img)
+        x, y = m.groups() if m else ('50', '50')
+        bild = ('<img src="%s" alt="" loading="lazy" decoding="async" style="object-position:%s%% %s%%;transform-origin:%s%% %s%%">'
+                % (esc(eigen(img, base, klein=True)), x, y, x, y))
+    else:
+        h = 0
+        for c in cat:
+            h = (h * 31 + ord(c)) & 0xFFFFFFFF
+        bild = '<div class="ph" style="background:linear-gradient(140deg,%s,%s)" aria-hidden="true"></div>' % VERLAUF[h % len(VERLAUF)]
+    tag = '<span class="tag tag-dark">%s</span>' % esc(cat)
+    if a.get('anzeige'):
+        tag = '<span class="tag-row"><span class="ad-label">Anzeige</span>%s</span>' % tag
+    return ('<a class="post-card" href="beitrag/%s.html"><div class="post-media">%s</div><div class="post-text">%s'
+            '<h3>%s</h3><p>%s</p><time datetime="%s">%s</time></div></a>' % (
+                a['slug'], bild, tag, esc(a['title']), esc(a.get('teaser')), esc(a['published_at']), date_de(a['published_at'])))
+
+
+def weitere(page, arts, base, slug=None):
+    """„Weitere Nachrichten“ unter Beitrag oder Meldung: die neuesten Beiträge, ohne den gerade offenen und ohne Anzeigen."""
+    neu = [a for a in arts if a['slug'] != slug and not a.get('anzeige')][:KARTEN_WEITERE]
+    if not neu:
+        return page
+    return einsetzen(page, '</main>', '</main>\n<aside class="weitere" aria-labelledby="weitereTitel">\n  <div class="container">\n'
+                     '    <h2 id="weitereTitel">Weitere Nachrichten</h2>\n    <div class="post-grid">%s</div>\n  </div>\n</aside>'
+                     % ''.join(karte(a, base) for a in neu))
+
+
+def meldung(m):
+    place, t = m.get('place') or '', m.get('teaser') or ''
+    ort = re.split(r'\s*(?:/|,|;|\bund\b)\s*', place)[0] or place
+    if len(t) >= 200:
+        t = re.sub(r'\s+\S*$', '', t) + ' …'
+    return ('<a class="bl-item" href="blaulicht/%s.html"><div class="bl-meta"><span class="tag tag-dark">%s</span>'
+            '<span class="bl-von">%s</span><time datetime="%s">%s</time></div><h3>%s</h3><p>%s</p></a>' % (
+                m['source_id'], esc(ort), 'Feuerwehr' if m['source_id'].startswith('fw-') else 'Polizei',
+                esc(m['published_at']), datetime_de(m['published_at']), esc(m['title']), esc(t)))
+
+
+def einsetzen(page, old, new):
+    """Wie swap, bricht den Bau aber nicht ab: ohne diese Links funktioniert die Seite trotzdem."""
+    if old not in page:
+        print('Feste Links nicht eingesetzt, Stelle nicht gefunden:', old[:70])
+        return page
+    return page.replace(old, new, 1)
+
+
 def sitemap(arts, bls):
     fresh = datetime.now(timezone.utc) - timedelta(days=2)
     rows = ['  <url><loc>%s%s</loc></url>' % (SITE, p) for p in PAGES]
@@ -456,11 +517,21 @@ def main():
     tpl = (ROOT / 'artikel.html').read_text(encoding='utf-8')
     (OUT / 'beitrag').mkdir(exist_ok=True)
     for a in arts:
-        (OUT / 'beitrag' / (a['slug'] + '.html')).write_text(article_page(tpl, a, base), encoding='utf-8')
+        (OUT / 'beitrag' / (a['slug'] + '.html')).write_text(
+            weitere(article_page(tpl, a, base), arts, base, a['slug']), encoding='utf-8')
     tpl_bl = (ROOT / 'blaulicht.html').read_text(encoding='utf-8')
     (OUT / 'blaulicht').mkdir(exist_ok=True)
     for m in bls:
-        (OUT / 'blaulicht' / (m['source_id'] + '.html')).write_text(blaulicht_page(tpl_bl, m, base), encoding='utf-8')
+        (OUT / 'blaulicht' / (m['source_id'] + '.html')).write_text(
+            weitere(blaulicht_page(tpl_bl, m, base), arts, base), encoding='utf-8')
+    start = (ROOT / 'index.html').read_text(encoding='utf-8')
+    (OUT / 'index.html').write_text(einsetzen(
+        start, '<div class="post-grid" id="postGrid"></div>',
+        '<div class="post-grid" id="postGrid">%s</div>' % ''.join(karte(a, base) for a in arts[:KARTEN_START])), encoding='utf-8')
+    if bls:
+        (OUT / 'blaulicht.html').write_text(einsetzen(
+            tpl_bl, '<p class="posts-note">Meldungen werden geladen …</p>',
+            ''.join(meldung(m) for m in bls[:MELDUNGEN_LISTE])), encoding='utf-8')
     (OUT / 'beitrag/liste.js').write_text(
         '/* Automatisch erzeugt: Beiträge und Blaulicht-Meldungen mit fester Seite. */\n'
         'window.BSN_SEITEN = %s;\nwindow.BSN_BLAULICHT = %s;\n'

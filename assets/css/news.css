@@ -306,3 +306,16 @@ body:has(.newsboard-wrap) .site-header::before { background: linear-gradient(to 
 }
 @media (prefers-reduced-motion: reduce) { .share-btn { transition: none; } .share-btn:active { transform: none; } }
 
+/* „Weitere Nachrichten“ unter Beiträgen und Blaulicht-Meldungen (vom Bauwerkzeug eingesetzt), Karten wie auf der Startseite.
+   Auf Tablet und Handy flach nebeneinander: kleines Bild links, Überschrift rechts. */
+.weitere { padding: 0 0 var(--space-section); }
+.weitere h2 { margin: 0 0 24px; }
+@media (max-width: 900px) {
+  .weitere h2 { margin-bottom: 18px; }
+  .weitere .post-grid { grid-template-columns: 1fr; gap: 14px; }
+  .weitere .post-card { flex-direction: row; }
+  .weitere .post-media { flex: 0 0 34%; max-width: 220px; aspect-ratio: auto; min-height: 118px; }
+  .weitere .post-text { padding: 14px 16px 16px; gap: 6px; min-width: 0; align-items: flex-start; }
+  .weitere .post-text h3 { margin: 2px 0 0; font-size: 1.05rem; overflow-wrap: break-word; }
+  .weitere .post-text p { display: none; }
+}
